@@ -2581,7 +2581,7 @@ body.nav-open .nav-scrim {
       </svg>
       <div>
         <div class="brand-name">GOD EYE</div>
-        <div class="brand-sub">OBSIDIAN SOVEREIGN v6.0</div>
+        <div class="brand-sub">OBSIDIAN NEXUS v7.0</div>
       </div>
       <button type="button" class="side-close-btn" id="side-close-btn" aria-label="Закрыть меню">×</button>
     </div>
@@ -2624,6 +2624,7 @@ body.nav-open .nav-scrim {
         <button class="btn btn-sm hide-sm" id="top-cases-btn" type="button" title="Открыть Детективный Штаб расследований">🕵️ Штаб дел</button>
         <button class="btn btn-sm btn-primary hide-sm" id="top-3d-btn" type="button" title="Открыть 3D-Землю и осмотр улиц (Alt+G)">◉ 3D Земля</button>
         <button class="btn btn-sm hide-sm" id="top-hub-btn" type="button" title="Все разделы и оперативный пульт (Alt+Q)">⊞ Меню</button>
+        <button class="btn btn-sm" id="top-lock-btn" type="button" title="Заблокировать экран пин-кодом">🔒</button>
       </div>
       <div class="audio-ctl" id="audio-ctl">
         <button class="audio-btn" id="audio-toggle" title="Включить / выключить саундтрек (Alt+M)" aria-label="Саундтрек">
@@ -2696,12 +2697,13 @@ body.nav-open .nav-scrim {
             </form>
             <div class="chips" id="dash-examples"></div>
             <div class="quick">
+              <button class="btn btn-primary" type="button" id="dash-open-dossier">🎯 Единое досье</button>
+              <button class="btn" type="button" id="dash-open-localdb">📂 Мои таблицы</button>
               <button class="btn btn-primary" data-open-3d="1" title="Интерактивная 3D-Земля и улицы">◉ 3D Земля</button>
               <button class="btn" id="dash-open-cases" type="button" data-go="cases">🕵️ Штаб дел</button>
               <button class="btn" data-go="images"><svg class="ic ic-sm"><use href="#i-image"/></svg>Фото-анализ</button>
               <button class="btn" data-new="person"><svg class="ic ic-sm"><use href="#i-person"/></svg>+ Персона</button>
               <button class="btn" data-new="geo"><svg class="ic ic-sm"><use href="#i-geo"/></svg>+ Место</button>
-              <button class="btn" data-new="report"><svg class="ic ic-sm"><use href="#i-report"/></svg>+ Заметка</button>
             </div>
           </div>
         </div>
@@ -2719,8 +2721,8 @@ body.nav-open .nav-scrim {
           </button>
           <button type="button" class="ops-card" data-go="cases">
             <small>РАССЛЕДОВАНИЯ И ПАМЯТЬ</small>
-            <b>🕵️ Детективный Штаб v6.0</b>
-            <span>Доска с красными нитями, проверка алиби, поминутная хроника и восстановление забытых историй.</span>
+            <b>🕵️ Детективный Штаб v7.0</b>
+            <span>Доска с красными нитями, проверка алиби, проигрыватель двора по минутам и забытые истории.</span>
           </button>
           <button type="button" class="ops-card" data-go="connections">
             <small>СЕТЬ СВЯЗЕЙ · OBSIDIAN</small>
@@ -3351,7 +3353,7 @@ body.nav-open .nav-scrim {
 'use strict';
 
 const GE = window.GE = window.GE || {};
-GE.VERSION = '6.0.0';
+GE.VERSION = '7.0.0';
 
 /* ─────────── Утилиты ─────────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -19845,8 +19847,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else wireProLab();
 })();
 </script>
-<script src="geo3d.js?v=6.0.0"></script>
-<script src="case-studio.js?v=6.0.0"></script>
-<script src="ops-suite.js?v=6.0.0"></script>
+<script src="geo3d.js?v=7.0.0"></script>
+<script src="case-studio.js?v=7.0.0"></script>
+<script src="ops-suite.js?v=7.0.0"></script>
+<script src="nexus-v7.js?v=7.0.0"></script>
 </body>
 </html>
