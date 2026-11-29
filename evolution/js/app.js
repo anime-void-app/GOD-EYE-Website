@@ -47,14 +47,40 @@ function toast(msg) {
 
 /* ---------------- THEME ---------------- */
 const PALS = { midnight:'#060a12', violet:'#08061a', ice:'#04080f', rose:'#0b0409', graphite:'#0a0a0c', paper:'#f6f7fb' };
+const PALS_LIGHT = { midnight:'#f4f6fb', violet:'#f7f5ff', ice:'#f2f9ff', rose:'#fef5f9', graphite:'#f4f4f6', paper:'#f6f7fb' };
+
+function isLight() {
+  if (S.mode === 'light') return true;
+  if (S.mode === 'dark') return false;
+  const h = new Date().getHours();
+  return h >= 7 && h < 20; // авто: днём светлая, ночью тёмная
+}
+
 function setPal(p) {
   if (!PALS[p]) p = 'midnight';
   S.pal = p;
-  document.documentElement.dataset.pal = p;
-  const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.setAttribute('content', PALS[p]);
-  $$('#pal button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  applyMode();
   save();
+}
+
+function applyMode() {
+  const light = isLight();
+  const root = document.documentElement;
+  root.dataset.pal = S.pal;
+  root.dataset.mode = light || S.pal === 'paper' ? 'light' : 'dark';
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute('content', light ? (PALS_LIGHT[S.pal] || '#f4f6fb') : PALS[S.pal]);
+  $$('#pal button').forEach(b => b.classList.toggle('on', b.dataset.p === S.pal));
+  $$('#modeSw button').forEach(b => b.classList.toggle('on', b.dataset.mode === (S.mode || 'auto')));
+  const ml = $('#modeLabel');
+  if (ml) ml.textContent = S.mode === 'auto' ? 'авто' : S.mode === 'light' ? 'светлая' : 'тёмная';
+}
+
+function setMode(m) {
+  S.mode = m === 'light' || m === 'dark' ? m : 'auto';
+  applyMode();
+  save();
+  toast(S.mode === 'auto' ? 'Тема по времени суток' : S.mode === 'light' ? 'Светлая тема' : 'Тёмная тема');
 }
 
 /* ---------------- FOOD MATH ---------------- */
@@ -1447,10 +1473,12 @@ function renderFavCount() {
 
 function boot() {
   load();
-  setPal(S.pal || 'ember');
+  applyMode();
   $('#pal').addEventListener('click', e => {
     const b = e.target.closest('[data-p]');
-    if (b) setPal(b.dataset.p);
+    if (b) { setPal(b.dataset.p); return; }
+    const m = e.target.closest('[data-mode]');
+    if (m) setMode(m.dataset.mode);
   });
   renderFavCount();
   $('#favOnly').classList.toggle('on', !!S.favOnly);
