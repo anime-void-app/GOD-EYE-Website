@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   GOD EYE · geo3d.js — GEOINT 3D EARTH v4.0 (OMNISCIENT EDITION)
+   GOD EYE · geo3d.js — GEOINT 3D EARTH v5.1 (OBSIDIAN LUXE EDITION)
    Полноценный 3D-глобус и 3D-реконструкция улиц, дворов и домов до Z22:
    - Чистые векторные 3D-карты OpenFreeMap (0% размытия, без 403 и белых блоков)
    - Спутник Гибрид с защитой от пустых тайлов (без белых квадратов в малых городах)
@@ -482,17 +482,21 @@ function addStyles() {
 .ge3d-los-ok{color:#e5e5eb;border-left:3px solid #f3f3f5;padding-left:8px}
 .ge3d-los-bad{color:#ff7b82;border-left:3px solid #e2232e;padding-left:8px}
 
-/* Пульт шага по улице */
-.ge3d-street-bar{position:absolute;z-index:20;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:14px;background:rgba(10,10,14,.95);border:1px solid rgba(226,35,46,.55);box-shadow:0 18px 46px rgba(0,0,0,.88);backdrop-filter:blur(18px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+/* Пульт шага по улице — сверху сцены, чтобы никогда не перекрывать карточку дома и нижний док */
+.ge3d-street-bar{position:absolute;z-index:20;left:50%;top:12px;bottom:auto;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;background:rgba(10,10,14,.95);border:1px solid rgba(226,35,46,.55);box-shadow:0 16px 40px rgba(0,0,0,.85);backdrop-filter:blur(18px);max-width:calc(100vw - 72px);overflow-x:auto;scrollbar-width:none}
 .ge3d-street-bar::-webkit-scrollbar{display:none}
 .ge3d-street-bar.hidden{display:none}
-.ge3d-street-bar .ge3d-btn{height:38px;padding:0 11px;flex-shrink:0}
+.ge3d-street-bar .ge3d-btn{height:36px;padding:0 10px;flex-shrink:0}
 .ge3d-street-tag{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#e2232e;margin:0 4px;white-space:nowrap}
 
 .ge3d-foot{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:rgba(7,7,10,.96);border-top:1px solid rgba(255,255,255,.08);font:11.5px 'IBM Plex Sans',sans-serif;color:#9a9aa6;flex-shrink:0}
 .ge3d-foot #ge3d-telem{color:#cacad4;font:11px 'JetBrains Mono',monospace}
 .ge3d-marker{width:15px;height:15px;border-radius:50%;background:#e2232e;border:2.5px solid #fff;box-shadow:0 0 14px rgba(226,35,46,.9);cursor:pointer;position:relative}
 .ge3d-marker.sel{width:19px;height:19px;background:#ff2e3b;box-shadow:0 0 0 6px rgba(226,35,46,.34),0 0 20px rgba(226,35,46,.98)}
+.maplibregl-ctrl-top-right{top:8px!important;right:8px!important}
+.maplibregl-ctrl-group{background:rgba(12,12,16,.92)!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.65)!important}
+.maplibregl-ctrl-group button{background:transparent!important;border-bottom-color:rgba(255,255,255,.1)!important}
+.maplibregl-ctrl-group button span{filter:invert(1) brightness(1.2)}
 .maplibregl-ctrl-attrib{background:rgba(6,6,8,.65)!important;color:#8b8b96!important;font:10px 'IBM Plex Sans',sans-serif!important}
 .maplibregl-ctrl-attrib a{color:#cacad2!important}
 
@@ -505,10 +509,12 @@ function addStyles() {
   .ge3d-search-wrap{max-width:none}
   .ge3d-search-wrap input,.ge3d select,.ge3d input[type=number],.ge3d input[type=datetime-local]{font-size:16px!important;height:42px}
   .ge3d-search-go{top:6px;height:30px}
-  .ge3d .ge3d-btn{height:42px}
-  .ge3d-drawer{left:0;right:0;top:auto;bottom:0;width:100%;max-width:100%;max-height:78vh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(104%);padding-bottom:env(safe-area-inset-bottom)}
+  .ge3d-sugg{position:fixed;left:8px;right:8px;top:calc(100% + 4px);width:auto}
+  .ge3d .ge3d-btn{height:40px}
+  .ge3d-street-bar{left:8px;right:54px;transform:none;max-width:none;top:10px}
+  .ge3d-drawer{left:0;right:0;top:auto;bottom:0;width:100%;max-width:100%;max-height:78vh;border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(104%);padding-bottom:env(safe-area-inset-bottom)}
   .ge3d-drawer.open{transform:none}
-  .ge3d-card{left:8px;right:8px;width:auto;max-width:none;bottom:calc(68px + env(safe-area-inset-bottom));max-height:42vh;border-radius:16px;padding:12px 14px}
+  .ge3d-card{left:8px;right:8px;width:auto;max-width:none;bottom:calc(68px + env(safe-area-inset-bottom));max-height:42vh;border-radius:14px;padding:12px 14px}
   .ge3d-foot{padding:4px 12px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }`;
   document.head.appendChild(st);
@@ -1655,7 +1661,7 @@ async function initMapLibreEngine(center) {
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
   });
 
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true, showZoom: true }), 'bottom-right');
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true, showZoom: true }), 'top-right');
 
   const syncAllData = () => {
     try { map.setProjection({ type: 'globe' }); } catch (_) {}
@@ -2578,7 +2584,7 @@ function exportScreenshot() {
     g.fillStyle = '#e5e5eb';
     g.font = '600 12px "JetBrains Mono",monospace';
     const c = getCameraCenter();
-    g.fillText(`GOD EYE v5.0 · 3D GEOINT · ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)} · ${new Date().toISOString().slice(0, 19)}Z`, 14, out.height - 12);
+    g.fillText(`GOD EYE v5.1 · 3D GEOINT · ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)} · ${new Date().toISOString().slice(0, 19)}Z`, 14, out.height - 12);
     out.toBlob(blob => {
       if (!blob) return toast('Не удалось сформировать PNG', { type: 'err' });
       const a = document.createElement('a');
@@ -2630,6 +2636,8 @@ async function open(opts) {
     : current2DCenter();
 
   await switchEngine(state.engine, target);
+  requestAnimationFrame(() => { if (state.mlMap) state.mlMap.resize(); });
+  setTimeout(() => { if (state.mlMap) state.mlMap.resize(); }, 180);
   if (Number.isFinite(+opts.lat) && Number.isFinite(+opts.lon)) {
     selectPoint(+opts.lat, +opts.lon, opts.title || 'Выбранная точка');
   }

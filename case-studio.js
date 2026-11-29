@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   GOD EYE · case-studio.js — ДЕТЕКТИВНЫЙ ШТАБ v4.0 (OMNISCIENT EDITION)
+   GOD EYE · case-studio.js — ДЕТЕКТИВНЫЙ ШТАБ v5.1 (OBSIDIAN LUXE EDITION)
    Полноэкранная студия расследования убийств, «холодных дел» (Cold Cases)
    и личных забытых историй из прошлого:
    1. Стена улик с красными нитями (редактирование карточек, подписей нитей и экспорт в PNG)
@@ -637,6 +637,8 @@ function injectStyles() {
 .cs-gap-warn{padding:9px 12px;margin:2px 0 9px;border-radius:10px;border:1px dashed rgba(226,35,46,.55);background:rgba(226,35,46,.12);color:#ff9ca1;font:500 12px/1.4 'IBM Plex Sans',sans-serif}
 
 .cs-scene-map{height:380px;width:100%;border-radius:13px;border:1px solid rgba(226,35,46,.38);background:#08080c;margin-top:8px;overflow:hidden}
+.cs-scene-map .leaflet-popup-content-wrapper,.cs-scene-map .leaflet-popup-tip{background:#0b0b10!important;color:#f3f3f5!important;border:1px solid rgba(226,35,46,.45);box-shadow:0 14px 36px rgba(0,0,0,.85)}
+.cs-scene-map .leaflet-popup-close-button{color:#cacad2!important}
 .cs-sm-pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#0a0a0e;border:2px solid #e2232e;color:#fff;font-size:13px;box-shadow:0 0 12px rgba(226,35,46,.7)}
 .cs-deduce-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
 .cs-kpi-box{padding:13px 15px;border-radius:13px;background:#101016;border:1px solid rgba(255,255,255,.11)}
@@ -839,7 +841,7 @@ function exportBoardPng(rec, d) {
   g.beginPath(); g.moveTo(0, 64); g.lineTo(W, 64); g.stroke();
   g.fillStyle = '#e2232e';
   g.font = '700 13px "JetBrains Mono",monospace';
-  g.fillText('GOD EYE v4.0 · СТЕНА УЛИК И КРАСНЫХ НИТЕЙ', 24, 26);
+  g.fillText('GOD EYE v5.1 · СТЕНА УЛИК И КРАСНЫХ НИТЕЙ', 24, 26);
   g.fillStyle = '#ffffff';
   g.font = '600 18px "IBM Plex Sans",sans-serif';
   g.fillText(`${rec.case_no ? rec.case_no + ' · ' : ''}${rec.title}`, 24, 50);
@@ -1424,6 +1426,23 @@ function wireStudioEvents(el, rec, d, ranked) {
     };
 
     const board = $('#cs-board', el);
+    if (board) {
+      if (state.boardScrollCase === rec.id && state.boardScrollLeft != null) {
+        board.scrollLeft = state.boardScrollLeft;
+        board.scrollTop = state.boardScrollTop || 0;
+      } else if (board.scrollWidth > board.clientWidth + 40) {
+        const core = d.pins.find(p => p.kind === 'core') || d.pins[0];
+        board.scrollLeft = core ? Math.max(0, Math.round(core.x + 102 - board.clientWidth / 2)) : Math.round((board.scrollWidth - board.clientWidth) / 2);
+        state.boardScrollCase = rec.id;
+        state.boardScrollLeft = board.scrollLeft;
+        state.boardScrollTop = board.scrollTop;
+      }
+      board.addEventListener('scroll', () => {
+        state.boardScrollCase = rec.id;
+        state.boardScrollLeft = board.scrollLeft;
+        state.boardScrollTop = board.scrollTop;
+      }, { passive: true });
+    }
     $('#cs-board-svg', board).onclick = ev => {
       const g = ev.target.closest('[data-th-id]');
       if (!g) return;
@@ -1798,7 +1817,7 @@ function hookIntoGE() {
       if (dr && !dr.querySelector('[data-cs-open]')) {
         const bar = document.createElement('div');
         bar.style.cssText = 'margin:0 0 14px;padding:11px 12px;border:1px solid rgba(226,35,46,.45);background:rgba(139,0,0,.16);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap';
-        bar.innerHTML = `<span style="font-size:12px;color:#e5e5eb"><b>Детективный Штаб v4.0:</b> стена с нитями, алиби, карта двора и 3D-улица</span><button type="button" class="btn btn-sm btn-primary" data-cs-open="${esc(id)}">🕵️ Открыть в Штабе</button>`;
+        bar.innerHTML = `<span style="font-size:12px;color:#e5e5eb"><b>Детективный Штаб v5.1:</b> стена с нитями, алиби, карта двора и 3D-улица</span><button type="button" class="btn btn-sm btn-primary" data-cs-open="${esc(id)}">🕵️ Открыть в Штабе</button>`;
         const body = dr.querySelector('.dr-b');
         if (body) body.prepend(bar);
       }
