@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   GOD EYE · case-studio.js — ДЕТЕКТИВНЫЙ ШТАБ v5.1 (OBSIDIAN LUXE EDITION)
+   GOD EYE · case-studio.js — ДЕТЕКТИВНЫЙ ШТАБ v7.0 (OBSIDIAN NEXUS EDITION)
    Полноэкранная студия расследования убийств, «холодных дел» (Cold Cases)
    и личных забытых историй из прошлого:
    1. Стена улик с красными нитями (редактирование карточек, подписей нитей и экспорт в PNG)
@@ -740,6 +740,10 @@ function parseMinutes(str) {
 }
 
 function destroySceneMap() {
+  if (state.replayTimer) {
+    clearInterval(state.replayTimer);
+    state.replayTimer = null;
+  }
   if (state.sceneMap) {
     try { state.sceneMap.remove(); } catch (_) {}
     state.sceneMap = null;
@@ -841,7 +845,7 @@ function exportBoardPng(rec, d) {
   g.beginPath(); g.moveTo(0, 64); g.lineTo(W, 64); g.stroke();
   g.fillStyle = '#e2232e';
   g.font = '700 13px "JetBrains Mono",monospace';
-  g.fillText('GOD EYE v5.1 · СТЕНА УЛИК И КРАСНЫХ НИТЕЙ', 24, 26);
+  g.fillText('GOD EYE v7.0 · СТЕНА УЛИК И КРАСНЫХ НИТЕЙ', 24, 26);
   g.fillStyle = '#ffffff';
   g.font = '600 18px "IBM Plex Sans",sans-serif';
   g.fillText(`${rec.case_no ? rec.case_no + ' · ' : ''}${rec.title}`, 24, 50);
@@ -1156,10 +1160,19 @@ function renderTabContent(rec, d, ranked) {
           </h4>
           <div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:6px">
             ${Object.entries(SCENE_PIN_KINDS).map(([k, v]) => `<button type="button" class="btn btn-sm ${state.scenePinMode === k ? 'btn-primary' : ''}" data-smpin="${k}">${v.glyph} ${esc(v.label)}</button>`).join('')}
-            <button type="button" class="btn btn-sm" id="sc-clr-pins">Очистить метки (${d.sceneMarkers.length})</button>
+            <button type="button" class="btn btn-sm" id="sc-scan-night" ${hasCoords ? '' : 'disabled'} title="Найти уличные камеры, круглосуточные магазины, аптеки, АЗС и банкоматы в радиусе 450 м">🌙 Камеры и точки 24/7</button>
+            <button type="button" class="btn btn-sm" id="sc-clr-pins">Очистить (${d.sceneMarkers.length})</button>
           </div>
           <div class="muted" style="font-size:11.5px">Выберите тип метки выше и кликните прямо по дому, подъезду, камере или переулку на карте двора:</div>
           <div id="cs-scene-map" class="cs-scene-map"></div>
+          <div style="margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.11);background:#0c0c12">
+            <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm btn-primary" id="sc-replay-btn">▶ Проиграть вечер по минутам</button>
+              <input type="range" id="sc-replay-rng" min="0" max="${Math.max(0, d.timeline.length - 1)}" value="0" style="flex:1;min-width:110px;accent-color:#e2232e">
+              <span class="mono" style="font-size:11px;color:#cacad4" id="sc-replay-idx">${d.timeline.length ? ('1 / ' + d.timeline.length) : '0 / 0'}</span>
+            </div>
+            <div id="sc-replay-caption" style="margin-top:7px;font-size:12.5px;color:#e6e6ee">${d.timeline.length ? `<b>${esc(d.timeline[0].time || '—')}</b> · ${esc(d.timeline[0].actor ? d.timeline[0].actor + ': ' : '')}${esc(d.timeline[0].text)}` : 'Добавьте события во вкладку «Хроника», чтобы проиграть их по минутам прямо на карте двора.'}</div>
+          </div>
         </div>
 
         <div class="cs-card">
@@ -1342,6 +1355,92 @@ function initSceneCourtyardMap(el, rec, d) {
     syncCaseRecord(rec);
     renderMarkers();
   });
+
+  // Траектория между метками и живой проигрыватель хронологии по минутам
+  const replayLayer = window.L.layerGroup().addTo(map);
+  const paintReplayStep = stepIdx => {
+    replayLayer.clearLayers();
+    if (d.sceneMarkers.length >= 2) {
+      window.L.polyline(d.sceneMarkers.map(m => [m.lat, m.lon]), {
+        color: '#e2232e', weight: 2, opacity: 0.65, dashArray: '5,6'
+      }).addTo(replayLayer);
+    }
+    const sortedTl = d.timeline.slice().sort((a, b) => (parseMinutes(a.time) ?? 9999) - (parseMinutes(b.time) ?? 9999));
+    const ev = sortedTl[stepIdx];
+    const capEl = $('#sc-replay-caption', el);
+    const idxEl = $('#sc-replay-idx', el);
+    if (idxEl) idxEl.textContent = sortedTl.length ? `${stepIdx + 1} / ${sortedTl.length}` : '0 / 0';
+    if (ev && capEl) {
+      capEl.innerHTML = `<span class="mono" style="color:#e2232e;font-weight:700">${esc(ev.time || '—')}</span> · <b>${esc(ev.actor || 'Участник')}</b> — ${esc(ev.text)}`;
+    }
+    if (d.sceneMarkers.length && sortedTl.length) {
+      const targetPin = d.sceneMarkers[stepIdx % d.sceneMarkers.length];
+      window.L.circleMarker([targetPin.lat, targetPin.lon], {
+        radius: 19, color: '#ff3b47', weight: 2.5, fillColor: '#e2232e', fillOpacity: 0.25
+      }).addTo(replayLayer);
+      map.panTo([targetPin.lat, targetPin.lon], { animate: true, duration: 0.45 });
+    }
+  };
+
+  const rng = $('#sc-replay-rng', el);
+  const playBtn = $('#sc-replay-btn', el);
+  if (rng) {
+    rng.oninput = () => paintReplayStep(+rng.value);
+  }
+  if (playBtn) {
+    playBtn.onclick = () => {
+      if (state.replayTimer) {
+        clearInterval(state.replayTimer);
+        state.replayTimer = null;
+        playBtn.textContent = '▶ Проиграть вечер по минутам';
+        return;
+      }
+      if (!d.timeline.length) return GE.toast('Добавьте события во вкладку «Хроника»', { type: 'warn' });
+      playBtn.textContent = '⏸ Пауза';
+      let cur = rng ? +rng.value : 0;
+      paintReplayStep(cur);
+      state.replayTimer = setInterval(() => {
+        cur = (cur + 1) % d.timeline.length;
+        if (rng) rng.value = String(cur);
+        paintReplayStep(cur);
+      }, 1700);
+    };
+  }
+
+  // Сканер камер наблюдения и круглосуточных точек свидетелей 24/7 вокруг двора
+  const nightBtn = $('#sc-scan-night', el);
+  if (nightBtn) {
+    nightBtn.onclick = async () => {
+      if (!hasCoords) return;
+      GE.toast('Сканирую камеры, аптеки, АЗС и точки 24/7 вокруг двора (450 м)…');
+      const la = +d.sceneLat, lo = +d.sceneLon;
+      const q = `[out:json][timeout:14];(node["man_made"="surveillance"](around:450,${la},${lo});node["opening_hours"="24/7"](around:450,${la},${lo});node["amenity"~"pharmacy|fuel|atm"](around:450,${la},${lo}););out body 60;`;
+      let data = null;
+      for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+        try {
+          const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q) });
+          if (r.ok) { data = await r.json(); break; }
+        } catch (_) {}
+      }
+      if (!data || !Array.isArray(data.elements) || !data.elements.length) {
+        return GE.toast('Публично отмеченных в OSM камер/точек 24/7 в радиусе 450 м не найдено — расставьте известные камеры вручную', { type: 'warn' });
+      }
+      let added = 0;
+      data.elements.slice(0, 35).forEach(n => {
+        if (!Number.isFinite(n.lat) || !Number.isFinite(n.lon)) return;
+        if (d.sceneMarkers.some(m => Math.abs(m.lat - n.lat) < 0.00005 && Math.abs(m.lon - n.lon) < 0.00005)) return;
+        const t = n.tags || {};
+        const isCam = t.man_made === 'surveillance';
+        const kind = isCam ? 'camera' : 'witness';
+        const lbl = isCam ? `Камера OSM${t['surveillance:type'] ? ' (' + t['surveillance:type'] + ')' : ''}` : `${t.name || t.amenity || 'Точка 24/7'}${t.opening_hours === '24/7' ? ' · 24/7' : ''}`;
+        d.sceneMarkers.push({ id: uid('sm'), kind, lat: +n.lat.toFixed(6), lon: +n.lon.toFixed(6), label: lbl });
+        added++;
+      });
+      syncCaseRecord(rec);
+      renderMarkers();
+      GE.toast(`Нанесено на карту двора точек наблюдения и чеков: ${added}`);
+    };
+  }
 
   setTimeout(() => map.invalidateSize(), 80);
 }
@@ -1817,7 +1916,7 @@ function hookIntoGE() {
       if (dr && !dr.querySelector('[data-cs-open]')) {
         const bar = document.createElement('div');
         bar.style.cssText = 'margin:0 0 14px;padding:11px 12px;border:1px solid rgba(226,35,46,.45);background:rgba(139,0,0,.16);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap';
-        bar.innerHTML = `<span style="font-size:12px;color:#e5e5eb"><b>Детективный Штаб v5.1:</b> стена с нитями, алиби, карта двора и 3D-улица</span><button type="button" class="btn btn-sm btn-primary" data-cs-open="${esc(id)}">🕵️ Открыть в Штабе</button>`;
+        bar.innerHTML = `<span style="font-size:12px;color:#e5e5eb"><b>Детективный Штаб v7.0:</b> стена с нитями, алиби, проигрыватель двора по минутам и 3D-улица</span><button type="button" class="btn btn-sm btn-primary" data-cs-open="${esc(id)}">🕵️ Открыть в Штабе</button>`;
         const body = dr.querySelector('.dr-b');
         if (body) body.prepend(bar);
       }

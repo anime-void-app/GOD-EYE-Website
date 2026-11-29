@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   GOD EYE · ops-suite.js — ОПЕРАТИВНЫЙ КОМПЛЕКС v6.0 (OBSIDIAN SOVEREIGN)
+   GOD EYE · ops-suite.js — ОПЕРАТИВНЫЙ КОМПЛЕКС v7.0 (OBSIDIAN NEXUS)
    Новые модули и функции:
    1. ⊞ Полный Лаунчер «Все разделы и Пульт» (удобное меню на смартфоне и ПК)
    2. ⚡ Полевой Перехватчик Текста + Автосохраняемый Блокнот Оперативника
@@ -372,13 +372,21 @@ function openHub() {
 
         <div class="hub-lbl">Оперативные модули</div>
         <div class="hub-hero-grid">
+          <button type="button" class="hub-hero-btn" data-hub-act="dossier">
+            <b>🎯 Единое досье в 1 клик</b>
+            <span>Сквозной скан почты, телефона, ника, открытая база инцидентов и след</span>
+          </button>
+          <button type="button" class="hub-hero-btn" data-hub-act="localdb">
+            <b>📂 Мои таблицы (CSV/TXT)</b>
+            <span>Мгновенный поиск по вашим локальным файлам без отправки в сеть</span>
+          </button>
           <button type="button" class="hub-hero-btn" data-hub-act="3d">
             <b>◉ 3D-Земля и Улицы</b>
             <span>Дома в 3D до номера, прогулка по дворам, камеры и панорамы 360°</span>
           </button>
           <button type="button" class="hub-hero-btn" data-hub-act="cases">
             <b>🕵️ Штаб расследований</b>
-            <span>Стена с красными нитями, матрица алиби, карта двора и память</span>
+            <span>Стена с нитями, матрица алиби, проигрыватель двора и 3D-улица</span>
           </button>
           <button type="button" class="hub-hero-btn" data-hub-act="capture">
             <b>⚡ Перехват текста и Блокнот</b>
@@ -392,6 +400,8 @@ function openHub() {
 
         <div class="hub-lbl">Быстрые действия в 1 касание</div>
         <div class="hub-toggles">
+          <button type="button" class="hub-tgl" data-hub-act="lock">🔒 Блокировка пин-кодом</button>
+          <button type="button" class="hub-tgl ${document.body.classList.contains('oled-pure') ? 'on' : ''}" data-hub-act="oled">🌑 Чистый чёрный OLED: ${document.body.classList.contains('oled-pure') ? 'ВКЛ' : 'ВЫКЛ'}</button>
           <button type="button" class="hub-tgl" data-hub-act="compare">⇄ Сравнить 2 досье</button>
           <button type="button" class="hub-tgl ${secOn ? 'on' : ''}" id="hub-tgl-sec">👁 Скрытие имён: ${secOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
           <button type="button" class="hub-tgl ${ostOn ? 'on' : ''}" id="hub-tgl-ost">♫ Саундтрек: ${ostOn ? 'ВКЛ' : 'ВЫКЛ'}</button>
@@ -444,6 +454,10 @@ function openHub() {
     btn.onclick = () => {
       const a = btn.dataset.hubAct;
       if (a === '3d') { closeOverlay(); if (window.GE3D) window.GE3D.open(); }
+      else if (a === 'dossier') { closeOverlay(); if (window.GENexus) window.GENexus.openDossierHub(); else location.hash = '#/search'; }
+      else if (a === 'localdb') { closeOverlay(); if (window.GENexus) window.GENexus.openLocalDb(); else location.hash = '#/search'; }
+      else if (a === 'lock') { closeOverlay(); if (window.GENexus) window.GENexus.lockNow(); }
+      else if (a === 'oled') { if (window.GENexus) window.GENexus.toggleOledMode(); openHub(); }
       else if (a === 'cases') {
         closeOverlay();
         const cases = window.GE && GE.db ? GE.db.byType('case') : [];
