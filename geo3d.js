@@ -395,92 +395,121 @@ function loadSatelliteLib() {
   })();
 }
 
-/* ─────────── Стили и интерфейс модального окна 3D ─────────── */
+/* ─────────── Стили и интерфейс модального окна 3D (v5.0 Mobile-First Obsidian Luxe) ─────────── */
 function addStyles() {
   if ($('#ge3d-style')) return;
   const st = document.createElement('style');
   st.id = 'ge3d-style';
   st.textContent = `
-.ge3d{position:fixed;inset:0;z-index:100000;background:#040406;color:#f3f3f5;display:none;font-family:'IBM Plex Sans',Segoe UI,sans-serif;user-select:none}
-.ge3d.open{display:block}
-.ge3d-head{position:absolute;z-index:20;top:0;left:0;right:0;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:rgba(6,6,8,.96);border-bottom:1px solid rgba(226,35,46,.32);backdrop-filter:blur(16px)}
-.ge3d-brand{display:flex;flex-direction:column;gap:2px;min-width:162px;flex-shrink:0}
-.ge3d-kicker{font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e2232e}
-.ge3d-brand strong{font:600 15.5px 'Cinzel',Georgia,serif;letter-spacing:.12em;color:#f3f3f5}
-.ge3d-sub{font:10px 'JetBrains Mono',monospace;color:#8b8b96}
-.ge3d-search-wrap{position:relative;flex:1;max-width:390px;min-width:170px}
-.ge3d-search-wrap input{width:100%;height:34px;background:#0d0d11;border:1px solid rgba(205,205,215,.22);color:#f3f3f5;padding:0 32px 0 30px;font:12.5px 'IBM Plex Sans',sans-serif;border-radius:2px}
-.ge3d-search-wrap input:focus{outline:none;border-color:#e2232e;box-shadow:0 0 0 1px rgba(226,35,46,.4)}
-.ge3d-search-ico{position:absolute;left:9px;top:9px;width:15px;height:15px;color:#8b8b96;pointer-events:none}
-.ge3d-search-go{position:absolute;right:4px;top:4px;height:26px;padding:0 7px;border:1px solid rgba(226,35,46,.4);background:rgba(179,18,27,.2);color:#fff;font:600 10px 'JetBrains Mono',monospace;cursor:pointer}
+.ge3d{position:fixed;inset:0;z-index:100000;background:#050507;color:#f3f3f5;display:none;flex-direction:column;font-family:'IBM Plex Sans',Segoe UI,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+.ge3d.open{display:flex}
+.ge3d *{box-sizing:border-box}
+.ge3d-head{position:relative;z-index:25;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:rgba(8,8,11,.94);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);flex-shrink:0}
+.ge3d-back{height:40px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f3f3f5;font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;transition:all .18s}
+.ge3d-back:hover{border-color:#e2232e;background:rgba(179,18,27,.22);color:#fff}
+.ge3d-brand{display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.ge3d-kicker{font:600 9px 'JetBrains Mono',monospace;letter-spacing:.18em;color:#e2232e}
+.ge3d-brand strong{font:600 14.5px 'Cinzel',Georgia,serif;letter-spacing:.1em;color:#f3f3f5}
+.ge3d-search-wrap{position:relative;flex:1;max-width:520px;min-width:0}
+.ge3d-search-wrap input{width:100%;height:40px;background:#101015;border:1px solid rgba(255,255,255,.15);color:#f3f3f5;padding:0 74px 0 36px;font:14px 'IBM Plex Sans',sans-serif;border-radius:11px;transition:border-color .18s,box-shadow .18s}
+.ge3d-search-wrap input:focus{outline:none;border-color:#e2232e;box-shadow:0 0 0 3px rgba(226,35,46,.18)}
+.ge3d-search-ico{position:absolute;left:12px;top:12px;width:16px;height:16px;color:#8b8b96;pointer-events:none}
+.ge3d-search-go{position:absolute;right:5px;top:5px;height:30px;padding:0 11px;border-radius:8px;border:1px solid rgba(226,35,46,.45);background:rgba(179,18,27,.28);color:#fff;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer;transition:background .15s}
 .ge3d-search-go:hover{background:#e2232e}
-.ge3d-sugg{position:absolute;top:37px;left:0;right:0;background:#0b0b0f;border:1px solid rgba(226,35,46,.38);z-index:45;max-height:300px;overflow:auto;box-shadow:0 22px 54px rgba(0,0,0,.88)}
+.ge3d-sugg{position:absolute;top:45px;left:0;right:0;background:#0e0e13;border:1px solid rgba(226,35,46,.4);border-radius:12px;z-index:60;max-height:55vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.9)}
 .ge3d-sugg.hidden{display:none}
-.ge3d-sugg button{display:block;width:100%;text-align:left;padding:8px 11px;border:0;border-bottom:1px solid rgba(205,205,215,.08);background:transparent;color:#e5e5eb;cursor:pointer;font:12px 'IBM Plex Sans',sans-serif}
-.ge3d-sugg button:hover{background:#1b1014;color:#fff}
-.ge3d-sugg button .sugg-tag{display:inline-block;padding:1px 5px;margin-right:6px;font:600 9px 'JetBrains Mono',monospace;border:1px solid rgba(226,35,46,.5);color:#ff8a90;text-transform:uppercase}
-.ge3d-sugg button small{display:block;font:10.5px 'JetBrains Mono',monospace;color:#8b8b96;margin-top:3px}
-.ge3d-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.ge3d select,.ge3d .ge3d-btn{height:33px;border:1px solid rgba(205,205,215,.18);border-radius:2px;background:#0f0f13;color:#e5e5eb;padding:0 9px;font:11px 'JetBrains Mono',monospace;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,background .15s,color .15s}
-.ge3d select:hover,.ge3d .ge3d-btn:hover{border-color:#e2232e;background:#191014;color:#fff}
-.ge3d .ge3d-btn.on{border-color:#e2232e;background:rgba(179,18,27,.28);color:#fff;box-shadow:0 0 14px rgba(226,35,46,.22)}
-.ge3d .ge3d-close{width:34px;justify-content:center;font-size:20px;color:#ff7b82;padding:0}
-.ge3d-scene-wrap{position:absolute;inset:60px 0 36px;background:radial-gradient(circle at 50% 50%,#0d090c 0%,#040406 72%);overflow:hidden}
+.ge3d-sugg button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:#e5e5eb;cursor:pointer;font:13.5px/1.35 'IBM Plex Sans',sans-serif}
+.ge3d-sugg button:hover{background:#1b1115;color:#fff}
+.ge3d-sugg button .sugg-tag{display:inline-block;padding:2px 6px;margin-right:6px;border-radius:5px;font:600 9.5px 'JetBrains Mono',monospace;border:1px solid rgba(226,35,46,.5);color:#ff8a90;text-transform:uppercase}
+.ge3d-sugg button small{display:block;font:11px 'JetBrains Mono',monospace;color:#8b8b96;margin-top:4px}
+.ge3d-actions{display:flex;align-items:center;gap:7px;margin-left:auto;flex-shrink:0}
+.ge3d select,.ge3d .ge3d-btn{height:38px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#121217;color:#e5e5eb;padding:0 12px;font:500 12.5px 'IBM Plex Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .16s;white-space:nowrap}
+.ge3d select:hover,.ge3d .ge3d-btn:hover{border-color:#e2232e;background:#1b1115;color:#fff}
+.ge3d .ge3d-btn.on{border-color:#e2232e;background:rgba(179,18,27,.3);color:#fff;box-shadow:0 0 16px rgba(226,35,46,.22)}
+.ge3d-ly-pill b{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e2232e;color:#fff;font:600 10.5px 'JetBrains Mono',monospace}
+.ge3d-scene-wrap{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 50% 50%,#0d090c 0%,#040406 72%);overflow:hidden}
 .ge3d-scene{position:absolute;inset:0;width:100%;height:100%}
 .ge3d-scene canvas{outline:none}
-.ge3d-quick-bar{position:absolute;z-index:16;top:10px;left:140px;right:340px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}
-.ge3d-quick-bar button{pointer-events:auto;height:25px;padding:0 8px;background:rgba(7,7,10,.88);border:1px solid rgba(205,205,215,.16);color:#cacad2;font:10px 'JetBrains Mono',monospace;cursor:pointer;backdrop-filter:blur(8px)}
-.ge3d-quick-bar button:hover{border-color:#e2232e;color:#fff;background:#191014}
-.ge3d-rail{position:absolute;z-index:16;left:12px;top:10px;display:flex;flex-direction:column;gap:4px;background:rgba(8,8,11,.92);border:1px solid rgba(205,205,215,.18);padding:5px;backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(0,0,0,.65)}
-.ge3d-rail hr{border:0;border-top:1px solid rgba(205,205,215,.12);margin:2px 0}
-.ge3d-rail button{height:30px;min-width:34px;padding:0 8px;border:1px solid transparent;background:transparent;color:#cacad2;font:10.5px 'JetBrains Mono',monospace;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px;border-radius:2px}
-.ge3d-rail button:hover{background:#181115;color:#fff;border-color:rgba(226,35,46,.35)}
-.ge3d-rail button.on{background:rgba(179,18,27,.3);color:#fff;border-color:#e2232e}
-.ge3d-drawer{position:absolute;z-index:18;right:12px;top:10px;bottom:12px;width:336px;max-width:calc(100vw - 24px);background:rgba(8,8,11,.96);border:1px solid rgba(226,35,46,.3);backdrop-filter:blur(16px);display:flex;flex-direction:column;overflow:hidden;transform:translateX(360px);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
-.ge3d-drawer.open{transform:translateX(0)}
-.ge3d-dh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid rgba(205,205,215,.14);font:600 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#f3f3f5}
-.ge3d-db{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
-.ge3d-sec{border:1px solid rgba(205,205,215,.12);background:#0c0c10;padding:9px 10px}
-.ge3d-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 12px 'IBM Plex Sans',sans-serif;color:#f3f3f5;cursor:pointer}
-.ge3d-sec-h input[type=checkbox]{accent-color:#e2232e;width:15px;height:15px;cursor:pointer}
-.ge3d-sec-d{font:11px/1.45 'IBM Plex Sans',sans-serif;color:#8b8b96;margin-top:4px}
-.ge3d-sec-ctl{margin-top:8px;display:flex;flex-direction:column;gap:6px}
-.ge3d-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.ge3d-pts-list{max-height:132px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;margin-top:6px}
-.ge3d-pts-list button{text-align:left;padding:4px 7px;background:#111116;border:1px solid rgba(205,205,215,.1);color:#cacad2;font:11px 'JetBrains Mono',monospace;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Плавающий нижний док — удобно большим пальцем на телефоне и мышью на ПК */
+.ge3d-dock{position:absolute;z-index:18;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px;border-radius:16px;background:rgba(10,10,14,.9);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);box-shadow:0 16px 44px rgba(0,0,0,.78);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+.ge3d-dock::-webkit-scrollbar{display:none}
+.ge3d-dock button{height:40px;padding:0 12px;border-radius:11px;border:1px solid transparent;background:transparent;color:#d6d6de;font:500 12.5px 'IBM Plex Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;transition:all .16s}
+.ge3d-dock button:hover{background:rgba(255,255,255,.06);color:#fff}
+.ge3d-dock button.on{background:rgba(179,18,27,.34);border-color:#e2232e;color:#fff}
+.ge3d-dock .sep{width:1px;height:22px;background:rgba(255,255,255,.12);flex-shrink:0}
+
+/* Единая шторка настроек и слоёв (справа на ПК, снизу на телефоне) */
+.ge3d-scrim{position:absolute;inset:0;z-index:21;background:rgba(0,0,0,.48);opacity:0;pointer-events:none;transition:opacity .22s}
+.ge3d-scrim.open{opacity:1;pointer-events:auto}
+.ge3d-drawer{position:absolute;z-index:22;right:12px;top:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);border-radius:16px;background:rgba(11,11,15,.97);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(22px);box-shadow:0 24px 64px rgba(0,0,0,.85);display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 28px));transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.ge3d-drawer.open{transform:none}
+.ge3d-dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.09);font:600 13px 'IBM Plex Sans',sans-serif;color:#f3f3f5}
+.ge3d-db{flex:1;overflow-y:auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.ge3d-sec{border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#111116;padding:12px}
+.ge3d-sec-title{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#e2232e;margin-bottom:8px;text-transform:uppercase}
+.ge3d-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:500 13.5px 'IBM Plex Sans',sans-serif;color:#f3f3f5;cursor:pointer}
+.ge3d-sec-h input[type=checkbox]{accent-color:#e2232e;width:18px;height:18px;cursor:pointer;flex-shrink:0}
+.ge3d-sec-d{font:12px/1.45 'IBM Plex Sans',sans-serif;color:#92929e;margin-top:5px}
+.ge3d-sec-ctl{margin-top:9px;display:flex;flex-direction:column;gap:8px}
+.ge3d-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ge3d-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ge3d-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ge3d-chips button{height:32px;padding:0 10px;border-radius:8px;background:#17171e;border:1px solid rgba(255,255,255,.1);color:#d6d6de;font:12px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.ge3d-chips button:hover{border-color:#e2232e;color:#fff}
+.ge3d-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ge3d-pts-list{max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.ge3d-pts-list button{text-align:left;padding:8px 10px;border-radius:8px;background:#16161c;border:1px solid rgba(255,255,255,.08);color:#d6d6de;font:12px 'IBM Plex Sans',sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ge3d-pts-list button:hover{border-color:#e2232e;color:#fff}
-.ge3d-card{position:absolute;z-index:17;left:12px;bottom:12px;width:386px;max-width:calc(100vw - 24px);background:rgba(8,8,11,.96);border:1px solid rgba(226,35,46,.5);padding:12px 14px;backdrop-filter:blur(16px);box-shadow:0 20px 52px rgba(0,0,0,.84)}
+
+/* Компактная карточка выбранного дома / точки */
+.ge3d-card{position:absolute;z-index:19;left:14px;bottom:72px;width:392px;max-width:calc(100vw - 24px);max-height:min(430px,50vh);overflow-y:auto;border-radius:16px;background:rgba(11,11,15,.96);border:1px solid rgba(226,35,46,.45);padding:14px 16px;backdrop-filter:blur(20px);box-shadow:0 20px 56px rgba(0,0,0,.86);-webkit-overflow-scrolling:touch}
 .ge3d-card.hidden{display:none}
-.ge3d-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
-.ge3d-card-h b{font:600 13.5px/1.3 'IBM Plex Sans',sans-serif;color:#fff}
-.ge3d-card-x{background:none;border:0;color:#8b8b96;font-size:17px;cursor:pointer;line-height:1}
-.ge3d-card-x:hover{color:#fff}
-.ge3d-kv{display:grid;grid-template-columns:96px 1fr;gap:3px 8px;font:11px 'JetBrains Mono',monospace;margin-bottom:8px}
+.ge3d-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ge3d-card-h b{font:600 14.5px/1.35 'IBM Plex Sans',sans-serif;color:#fff}
+.ge3d-card-x{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:0;color:#b5b5c0;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ge3d-card-x:hover{background:rgba(226,35,46,.25);color:#fff}
+.ge3d-kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font:12px/1.4 'IBM Plex Sans',sans-serif;margin-bottom:10px}
 .ge3d-kv dt{color:#8b8b96}
-.ge3d-kv dd{color:#e5e5eb;overflow-wrap:anywhere}
-.ge3d-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(205,205,215,.12)}
-.ge3d-links a{font:10px 'JetBrains Mono',monospace;color:#cacad2;padding:3px 7px;border:1px solid rgba(205,205,215,.16);background:#111116;text-decoration:none}
+.ge3d-kv dd{color:#f0f0f5;overflow-wrap:anywhere;margin:0}
+.ge3d-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.09)}
+.ge3d-links a{font:500 11.5px 'IBM Plex Sans',sans-serif;color:#d6d6de;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#17171e;text-decoration:none}
 .ge3d-links a:hover{border-color:#e2232e;color:#fff}
-.ge3d-los-box{position:absolute;z-index:17;left:50%;transform:translateX(-50%);bottom:62px;width:490px;max-width:calc(100vw - 24px);background:rgba(8,8,11,.96);border:1px solid rgba(226,35,46,.35);padding:10px 12px;backdrop-filter:blur(14px)}
+
+.ge3d-los-box{position:absolute;z-index:19;left:50%;transform:translateX(-50%);bottom:72px;width:480px;max-width:calc(100vw - 20px);border-radius:14px;background:rgba(11,11,15,.96);border:1px solid rgba(226,35,46,.4);padding:12px 14px;backdrop-filter:blur(18px)}
 .ge3d-los-box.hidden{display:none}
-.ge3d-los-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:11px 'JetBrains Mono',monospace;margin-bottom:6px}
-.ge3d-los-ok{color:#e5e5eb;border-left:3px solid #f3f3f5;padding-left:7px}
-.ge3d-los-bad{color:#ff7b82;border-left:3px solid #e2232e;padding-left:7px}
-.ge3d-foot{position:absolute;z-index:20;bottom:0;left:0;right:0;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:rgba(6,6,8,.96);border-top:1px solid rgba(205,205,215,.14);font:10.5px 'JetBrains Mono',monospace;color:#a5a5af}
-.ge3d-foot #ge3d-telem{color:#f0d6d8}
-.ge3d-marker{width:14px;height:14px;border-radius:50%;background:#e2232e;border:2px solid #fff;box-shadow:0 0 12px rgba(226,35,46,.85);cursor:pointer;position:relative}
-.ge3d-marker.sel{width:18px;height:18px;background:#ff2e3b;box-shadow:0 0 0 5px rgba(226,35,46,.34),0 0 18px rgba(226,35,46,.98)}
-.ge3d-street-bar{position:absolute;z-index:19;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:7px 11px;background:rgba(7,7,10,.96);border:1px solid rgba(226,35,46,.55);box-shadow:0 18px 46px rgba(0,0,0,.88);backdrop-filter:blur(14px);flex-wrap:wrap;max-width:calc(100vw - 24px)}
+.ge3d-los-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:12px 'IBM Plex Sans',sans-serif;margin-bottom:6px}
+.ge3d-los-ok{color:#e5e5eb;border-left:3px solid #f3f3f5;padding-left:8px}
+.ge3d-los-bad{color:#ff7b82;border-left:3px solid #e2232e;padding-left:8px}
+
+/* Пульт шага по улице */
+.ge3d-street-bar{position:absolute;z-index:20;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:14px;background:rgba(10,10,14,.95);border:1px solid rgba(226,35,46,.55);box-shadow:0 18px 46px rgba(0,0,0,.88);backdrop-filter:blur(18px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+.ge3d-street-bar::-webkit-scrollbar{display:none}
 .ge3d-street-bar.hidden{display:none}
-.ge3d-street-tag{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#e2232e;margin-right:4px}
-.maplibregl-ctrl-attrib{background:rgba(6,6,8,.75)!important;color:#8b8b96!important;font:10px 'IBM Plex Sans',sans-serif!important}
+.ge3d-street-bar .ge3d-btn{height:38px;padding:0 11px;flex-shrink:0}
+.ge3d-street-tag{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#e2232e;margin:0 4px;white-space:nowrap}
+
+.ge3d-foot{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:rgba(7,7,10,.96);border-top:1px solid rgba(255,255,255,.08);font:11.5px 'IBM Plex Sans',sans-serif;color:#9a9aa6;flex-shrink:0}
+.ge3d-foot #ge3d-telem{color:#cacad4;font:11px 'JetBrains Mono',monospace}
+.ge3d-marker{width:15px;height:15px;border-radius:50%;background:#e2232e;border:2.5px solid #fff;box-shadow:0 0 14px rgba(226,35,46,.9);cursor:pointer;position:relative}
+.ge3d-marker.sel{width:19px;height:19px;background:#ff2e3b;box-shadow:0 0 0 6px rgba(226,35,46,.34),0 0 20px rgba(226,35,46,.98)}
+.maplibregl-ctrl-attrib{background:rgba(6,6,8,.65)!important;color:#8b8b96!important;font:10px 'IBM Plex Sans',sans-serif!important}
 .maplibregl-ctrl-attrib a{color:#cacad2!important}
-@media(max-width:980px){
-  .ge3d-head{flex-wrap:wrap;padding:7px 10px;gap:6px}
-  .ge3d-sub,.ge3d-quick-bar{display:none}
-  .ge3d-search-wrap{order:3;max-width:none;width:100%;flex-basis:100%}
-  .ge3d-scene-wrap{top:104px}
-  .ge3d-card{width:calc(100vw - 16px);left:8px;bottom:8px}
+
+@media(max-width:920px){
+  .ge3d-desk-only,.ge3d-foot #ge3d-telem{display:none!important}
+  .ge3d-brand{display:none}
+  .ge3d-head{padding:max(8px,env(safe-area-inset-top)) 10px 8px;gap:7px}
+  .ge3d-back{padding:0 11px;height:42px}
+  .ge3d-back span{display:none}
+  .ge3d-search-wrap{max-width:none}
+  .ge3d-search-wrap input,.ge3d select,.ge3d input[type=number],.ge3d input[type=datetime-local]{font-size:16px!important;height:42px}
+  .ge3d-search-go{top:6px;height:30px}
+  .ge3d .ge3d-btn{height:42px}
+  .ge3d-drawer{left:0;right:0;top:auto;bottom:0;width:100%;max-width:100%;max-height:78vh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(104%);padding-bottom:env(safe-area-inset-bottom)}
+  .ge3d-drawer.open{transform:none}
+  .ge3d-card{left:8px;right:8px;width:auto;max-width:none;bottom:calc(68px + env(safe-area-inset-bottom));max-height:42vh;border-radius:16px;padding:12px 14px}
+  .ge3d-foot{padding:4px 12px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }`;
   document.head.appendChild(st);
 }
@@ -493,84 +522,103 @@ function buildUi() {
   root.className = 'ge3d';
   root.innerHTML = `
     <div class="ge3d-head">
+      <button id="ge3d-close" class="ge3d-back" type="button" aria-label="Закрыть 3D-карту">← <span>Назад</span></button>
       <div class="ge3d-brand">
-        <span class="ge3d-kicker">GOD EYE / GEOINT</span>
-        <strong>3D EARTH v4.0</strong>
-        <span class="ge3d-sub">Векторные Дворы Z22 · Дома 3D · Осмотр Улиц</span>
+        <span class="ge3d-kicker">GOD EYE · 3D</span>
+        <strong>3D ЗЕМЛЯ</strong>
       </div>
       <div class="ge3d-search-wrap">
-        <svg class="ge3d-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
-        <input id="ge3d-q" type="text" placeholder="Город, улица, номер дома (напр. Майский Набережная 141)…" autocomplete="off" aria-label="Поиск адреса и дома на 3D-глобусе">
-        <button id="ge3d-q-btn" class="ge3d-search-go" type="button" title="Найти точный адрес или дом">НАЙТИ</button>
+        <svg class="ge3d-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+        <input id="ge3d-q" type="text" placeholder="Город, улица, дом…" autocomplete="off" aria-label="Поиск адреса и дома на 3D-глобусе">
+        <button id="ge3d-q-btn" class="ge3d-search-go" type="button" title="Найти адрес">Найти</button>
         <div id="ge3d-sugg" class="ge3d-sugg hidden"></div>
       </div>
       <div class="ge3d-actions">
-        <select id="ge3d-engine" title="Выбор 3D-движка глобуса" aria-label="3D-движок">
-          <option value="maplibre">Движок: MapLibre 3D (Город Z22)</option>
-          <option value="cesium">Движок: CesiumJS 3D (Орбита)</option>
-          <option value="tactical">Движок: Тактический 3D (Офлайн)</option>
-        </select>
-        <select id="ge3d-base" title="Подложка глобуса и улиц" aria-label="Подложка">
+        <select id="ge3d-base-top" class="ge3d-desk-only" title="Подложка карты" aria-label="Подложка">
           ${Object.entries(BASEMAPS).map(([k, v]) => `<option value="${k}"${k === state.base ? ' selected' : ''}>${esc(v.label)}</option>`).join('')}
         </select>
-        <button id="ge3d-street-btn" class="ge3d-btn" type="button" title="Опуститься на уровень улицы: 3D-здания, дворы, номера домов и панорамы 360°">🚶 Улица 3D</button>
-        <button id="ge3d-bldg" class="ge3d-btn on" type="button" title="Векторные улицы, дворы, 3D-здания и номера домов до Z22">■ 3D Дома</button>
-        <button id="ge3d-grid" class="ge3d-btn on" type="button" title="Тактическая координатная сетка OSINT">⌗ Сетка</button>
-        <button id="ge3d-terrain" class="ge3d-btn" type="button" title="Горный 3D-рельеф высот DEM">▲ Горы 3D</button>
-        <button id="ge3d-orbit" class="ge3d-btn" type="button" title="Плавное орбитальное вращение камеры">↻ Орбита</button>
-        <button id="ge3d-layers-btn" class="ge3d-btn" type="button" title="Радар объектов рядом, живые слои OSINT и хронолокация">◈ Разведка <b id="ge3d-ly-cnt">2</b></button>
-        <button id="ge3d-shot" class="ge3d-btn" type="button" title="Сохранить снимок 3D-сцены в PNG">PNG</button>
-        <button id="ge3d-close" class="ge3d-btn ge3d-close" type="button" aria-label="Закрыть">×</button>
+        <button id="ge3d-layers-btn" class="ge3d-btn ge3d-ly-pill" type="button" title="Карта, слои, радар и настройки">☰ Слои <b id="ge3d-ly-cnt">2</b></button>
       </div>
     </div>
+
     <div class="ge3d-scene-wrap">
       <div id="ge3d-scene" class="ge3d-scene"></div>
 
-      <div class="ge3d-quick-bar" id="ge3d-quick-bar">
-        ${QUICK_PLACES.map((p, i) => `<button type="button" data-qp="${i}">⌖ ${esc(p.label)}</button>`).join('')}
+      <!-- Удобный нижний док с крупными кнопками -->
+      <div class="ge3d-dock" role="toolbar" aria-label="Основные инструменты 3D">
+        <button class="on" type="button" data-gmode="pick" title="Клик по дому или улице: адрес, высота, панорама">⌖ Точка</button>
+        <button id="ge3d-street-btn" type="button" title="Опуститься на уровень улицы и пройтись между 3D-домами">🚶 Улица</button>
+        <button type="button" data-gmode="fov" title="Построить сектор обзора камеры или свидетеля">🎥 Камера</button>
+        <button type="button" data-gmode="ruler" title="Измерить расстояние и азимут">📏 Замер</button>
+        <span class="sep"></span>
+        <button id="ge3d-north" type="button" title="Выровнять карту на Север">↑ Север</button>
+        <button id="ge3d-clear-draw" type="button" title="Очистить замеры и секторы">✕ Сброс</button>
       </div>
 
-      <div class="ge3d-rail" aria-label="Инструменты 3D-глобуса">
-        <button class="on" data-gmode="pick" title="Режим точки: точный адрес, номер дома, высота, тень Солнца">⌖ Точка</button>
-        <button data-gmode="fov" title="Сектор камеры / свидетеля (клик 1 — где камера, клик 2 — куда смотрит)">🎥 Сектор камеры</button>
-        <button data-gmode="ruler" title="3D-линейка: геодезическое расстояние и азимут">⟋ Линейка</button>
-        <button data-gmode="los" title="Прямая видимость (LOS): учёт кривизны Земли и рельефа">👁 Видимость</button>
-        <button id="ge3d-clear-draw" title="Очистить секторы камер, замеры и объекты рядом">✕ Сброс</button>
-        <hr>
-        <button data-pitch="0" title="Вид строго сверху (надир 0°)">Надир 0°</button>
-        <button data-pitch="58" title="Тактический наклон крыш и дворов 58°">Дворы 58°</button>
-        <button data-pitch="78" title="Взгляд вдоль улицы у земли (78°)">Улица 78°</button>
-        <button id="ge3d-north" title="Выровнять камеру строго на Север">↑ Север</button>
-        <button id="ge3d-sync2d" title="Перелететь в текущий центр 2D-карты">⇄ Центр 2D</button>
-      </div>
-
-      <aside id="ge3d-drawer" class="ge3d-drawer" aria-label="Слои 3D-разведки">
-        <div class="ge3d-dh"><span>РАЗВЕДКА МЕСТНОСТИ И СЛОИ</span><button id="ge3d-drawer-x" class="ge3d-card-x" type="button">×</button></div>
+      <div id="ge3d-scrim" class="ge3d-scrim"></div>
+      <aside id="ge3d-drawer" class="ge3d-drawer" aria-label="Карта, слои и разведка">
+        <div class="ge3d-dh"><span>Карта, 3D-вид и разведка</span><button id="ge3d-drawer-x" class="ge3d-card-x" type="button" aria-label="Закрыть шторку">×</button></div>
         <div class="ge3d-db">
+
           <div class="ge3d-sec">
-            <div style="font:600 11px 'JetBrains Mono',monospace;color:#e2232e;margin-bottom:5px">РАДАР ОБЪЕКТОВ РЯДОМ (OSM 500 М)</div>
-            <div class="ge3d-sec-d">Находит реальные камеры наблюдения, магазины, аптеки, АЗС и остановки вокруг центра 3D-экрана.</div>
-            <div class="ge3d-sec-ctl">
-              <select id="ge3d-near-cat">${Object.entries(NEARBY_CATS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
-              <div class="ge3d-row">
-                <button type="button" class="ge3d-btn on" id="ge3d-near-scan">📡 Сканировать квартал</button>
-                <button type="button" class="ge3d-btn" id="ge3d-near-clr">Очистить</button>
+            <div class="ge3d-sec-title">Вид карты и 3D-режим</div>
+            <div class="ge3d-sec-ctl" style="margin-top:0">
+              <select id="ge3d-base" aria-label="Подложка глобуса и улиц" style="width:100%">
+                ${Object.entries(BASEMAPS).map(([k, v]) => `<option value="${k}"${k === state.base ? ' selected' : ''}>${esc(v.label)}</option>`).join('')}
+              </select>
+              <select id="ge3d-engine" aria-label="3D-движок" style="width:100%">
+                <option value="maplibre">Режим: 3D-Город и Дворы (MapLibre)</option>
+                <option value="cesium">Режим: Космический Глобус (Cesium)</option>
+                <option value="tactical">Режим: Тактическая Сфера (Офлайн)</option>
+              </select>
+              <div class="ge3d-grid2">
+                <button id="ge3d-bldg" class="ge3d-btn on" type="button">■ 3D Дома</button>
+                <button id="ge3d-terrain" class="ge3d-btn" type="button">▲ Горы 3D</button>
+                <button id="ge3d-grid" class="ge3d-btn on" type="button">⌗ Сетка</button>
+                <button id="ge3d-orbit" class="ge3d-btn" type="button">↻ Орбита</button>
               </div>
-              <div id="ge3d-near-st" class="ge3d-sec-d" style="color:#cacad2"></div>
+              <div class="ge3d-grid3">
+                <button class="ge3d-btn" type="button" data-pitch="0">Сверху 0°</button>
+                <button class="ge3d-btn" type="button" data-pitch="58">Дворы 58°</button>
+                <button class="ge3d-btn" type="button" data-pitch="78">Улица 78°</button>
+              </div>
+              <div class="ge3d-grid2">
+                <button class="ge3d-btn" type="button" data-gmode="los">👁 Видимость</button>
+                <button id="ge3d-sync2d" class="ge3d-btn" type="button">⇄ С 2D-карты</button>
+                <button id="ge3d-shot" class="ge3d-btn" type="button" style="grid-column:1/-1">📸 Сохранить снимок PNG</button>
+              </div>
             </div>
           </div>
 
           <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Точки базы GOD EYE</span><input type="checkbox" data-gly="db" checked></label>
-            <div class="ge3d-sec-d">Локации, места преступлений и фотографии с координатами.</div>
+            <div class="ge3d-sec-title">Быстрый перелёт</div>
+            <div class="ge3d-chips" id="ge3d-quick-bar">
+              ${QUICK_PLACES.map((p, i) => `<button type="button" data-qp="${i}">⌖ ${esc(p.label)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="ge3d-sec">
+            <div class="ge3d-sec-title">Радар объектов рядом (500 м)</div>
+            <div class="ge3d-sec-d">Находит реальные уличные камеры, магазины, аптеки, банкоматы и остановки вокруг выбранного места.</div>
+            <div class="ge3d-sec-ctl">
+              <select id="ge3d-near-cat" style="width:100%">${Object.entries(NEARBY_CATS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
+              <div class="ge3d-grid2">
+                <button type="button" class="ge3d-btn on" id="ge3d-near-scan">📡 Искать рядом</button>
+                <button type="button" class="ge3d-btn" id="ge3d-near-clr">Очистить</button>
+              </div>
+              <div id="ge3d-near-st" class="ge3d-sec-d" style="color:#d6d6de"></div>
+            </div>
+          </div>
+
+          <div class="ge3d-sec">
+            <label class="ge3d-sec-h"><span>Точки и дела из базы</span><input type="checkbox" data-gly="db" checked></label>
             <div id="ge3d-pts-list" class="ge3d-pts-list"></div>
           </div>
 
           <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Солнечный терминатор и тень</span><input type="checkbox" data-gly="terminator" checked></label>
-            <div class="ge3d-sec-d">Ночная сторона Земли и точный луч падения тени для проверки времени события.</div>
+            <label class="ge3d-sec-h"><span>Солнце и направление тени</span><input type="checkbox" data-gly="terminator" checked></label>
             <div class="ge3d-sec-ctl">
-              <input id="ge3d-sun-dt" type="datetime-local" style="height:30px;background:#111116;border:1px solid rgba(205,205,215,.16);color:#f3f3f5;padding:0 7px;font:11px 'JetBrains Mono',monospace">
+              <input id="ge3d-sun-dt" type="datetime-local" style="height:38px;width:100%;border-radius:9px;background:#16161c;border:1px solid rgba(255,255,255,.14);color:#f3f3f5;padding:0 10px;font:12.5px 'IBM Plex Sans',sans-serif">
               <div class="ge3d-row">
                 <button type="button" class="ge3d-btn" data-sun="now">Сейчас</button>
                 <button type="button" class="ge3d-btn" data-sun="-60">−1 ч</button>
@@ -582,56 +630,54 @@ function buildUi() {
           </div>
 
           <div class="ge3d-sec">
-            <div style="font:600 11px 'JetBrains Mono',monospace;color:#f3f3f5;margin-bottom:5px">НАСТРОЙКА СЕКТОРА КАМЕРЫ И LOS</div>
-            <div class="ge3d-row">
-              <label style="font:10.5px 'JetBrains Mono',monospace;color:#a5a5af">Угол камеры° <input id="ge3d-fov-ang" type="number" value="68" min="15" max="160" style="width:54px;height:26px;background:#111116;border:1px solid rgba(205,205,215,.18);color:#fff;padding:0 5px"></label>
-              <label style="font:10.5px 'JetBrains Mono',monospace;color:#a5a5af">Дальность, м <input id="ge3d-fov-rng" type="number" value="140" min="20" max="1000" style="width:60px;height:26px;background:#111116;border:1px solid rgba(205,205,215,.18);color:#fff;padding:0 5px"></label>
-            </div>
-            <div class="ge3d-row" style="margin-top:6px">
-              <label style="font:10.5px 'JetBrains Mono',monospace;color:#a5a5af">Наблюд., м <input id="ge3d-obs-h" type="number" value="15" min="0" max="10000" style="width:56px;height:26px;background:#111116;border:1px solid rgba(205,205,215,.18);color:#fff;padding:0 5px"></label>
-              <label style="font:10.5px 'JetBrains Mono',monospace;color:#a5a5af">Цель, м <input id="ge3d-tgt-h" type="number" value="2" min="0" max="10000" style="width:54px;height:26px;background:#111116;border:1px solid rgba(205,205,215,.18);color:#fff;padding:0 5px"></label>
+            <div class="ge3d-sec-title">Параметры камеры и видимости</div>
+            <div class="ge3d-grid2">
+              <label style="font:12px 'IBM Plex Sans',sans-serif;color:#a5a5af">Угол обзора°<input id="ge3d-fov-ang" type="number" value="68" min="15" max="160" style="width:100%;height:36px;margin-top:4px;border-radius:8px;background:#16161c;border:1px solid rgba(255,255,255,.14);color:#fff;padding:0 8px"></label>
+              <label style="font:12px 'IBM Plex Sans',sans-serif;color:#a5a5af">Дальность, м<input id="ge3d-fov-rng" type="number" value="140" min="20" max="1000" style="width:100%;height:36px;margin-top:4px;border-radius:8px;background:#16161c;border:1px solid rgba(255,255,255,.14);color:#fff;padding:0 8px"></label>
+              <label style="font:12px 'IBM Plex Sans',sans-serif;color:#a5a5af">Высота А, м<input id="ge3d-obs-h" type="number" value="15" min="0" max="10000" style="width:100%;height:36px;margin-top:4px;border-radius:8px;background:#16161c;border:1px solid rgba(255,255,255,.14);color:#fff;padding:0 8px"></label>
+              <label style="font:12px 'IBM Plex Sans',sans-serif;color:#a5a5af">Высота Б, м<input id="ge3d-tgt-h" type="number" value="2" min="0" max="10000" style="width:100%;height:36px;margin-top:4px;border-radius:8px;background:#16161c;border:1px solid rgba(255,255,255,.14);color:#fff;padding:0 8px"></label>
             </div>
           </div>
 
           <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Спутники на орбите (CelesTrak)</span><input type="checkbox" data-gly="sat"></label>
-            <div class="ge3d-sec-ctl">
-              <select id="ge3d-sat-grp">${SAT_GROUPS.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('')}</select>
-              <div id="ge3d-sat-st" class="ge3d-sec-d"></div>
+            <div class="ge3d-sec-title">Живые мировые потоки</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div>
+                <label class="ge3d-sec-h"><span>Спутники на орбите</span><input type="checkbox" data-gly="sat"></label>
+                <div class="ge3d-sec-ctl"><select id="ge3d-sat-grp" style="width:100%">${SAT_GROUPS.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('')}</select><div id="ge3d-sat-st" class="ge3d-sec-d"></div></div>
+              </div>
+              <div>
+                <label class="ge3d-sec-h"><span>Землетрясения за сутки</span><input type="checkbox" data-gly="quake"></label>
+                <div id="ge3d-quake-st" class="ge3d-sec-d"></div>
+              </div>
+              <div>
+                <label class="ge3d-sec-h"><span>События NASA (пожары, штормы)</span><input type="checkbox" data-gly="eonet"></label>
+                <div id="ge3d-eonet-st" class="ge3d-sec-d"></div>
+              </div>
+              <div>
+                <label class="ge3d-sec-h"><span>Самолёты в небе (ADS-B)</span><input type="checkbox" data-gly="air"></label>
+                <div id="ge3d-air-st" class="ge3d-sec-d"></div>
+              </div>
             </div>
           </div>
 
-          <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Землетрясения USGS (сутки)</span><input type="checkbox" data-gly="quake"></label>
-            <div id="ge3d-quake-st" class="ge3d-sec-d"></div>
-          </div>
-
-          <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Природные события NASA EONET</span><input type="checkbox" data-gly="eonet"></label>
-            <div id="ge3d-eonet-st" class="ge3d-sec-d"></div>
-          </div>
-
-          <div class="ge3d-sec">
-            <label class="ge3d-sec-h"><span>Самолёты ADS-B вокруг центра</span><input type="checkbox" data-gly="air"></label>
-            <div id="ge3d-air-st" class="ge3d-sec-d"></div>
-          </div>
         </div>
       </aside>
 
       <div id="ge3d-card" class="ge3d-card hidden"></div>
 
       <div id="ge3d-street-bar" class="ge3d-street-bar hidden" aria-label="Навигация по улице">
-        <span class="ge3d-street-tag">УЛИЦА 3D · WASD + Q/E</span>
-        <button type="button" class="ge3d-btn" data-swalk="fwd" title="Шаг вперёд по улице (W / ↑)">↑ Вперёд</button>
-        <button type="button" class="ge3d-btn" data-swalk="back" title="Шаг назад (S / ↓)">↓ Назад</button>
-        <button type="button" class="ge3d-btn" data-swalk="left" title="Повернуть влево (A / ←)">↺ Влево</button>
-        <button type="button" class="ge3d-btn" data-swalk="right" title="Повернуть вправо (D / →)">↻ Вправо</button>
-        <button type="button" class="ge3d-btn" data-swalk="down_z" title="Ниже к тротуару (Q)">▼ К дому</button>
-        <button type="button" class="ge3d-btn" data-swalk="up_z" title="Выше над крышами (E)">▲ Дрон</button>
-        <button type="button" class="ge3d-btn on" data-swalk="ya360" title="Реальные фото улицы 360° в Яндекс.Панорамах">Яндекс 360°</button>
-        <button type="button" class="ge3d-btn on" data-swalk="gsv360" title="Реальные фото улицы 360° в Google Street View">Street View 360°</button>
-        <button type="button" class="ge3d-btn" data-swalk="pastvu" title="Архивные исторические фотографии этой улицы на PastVu">Ретро-фото</button>
-        <button type="button" class="ge3d-btn" data-swalk="up" title="Выйти из режима улицы">✕ Выход</button>
+        <span class="ge3d-street-tag">УЛИЦА</span>
+        <button type="button" class="ge3d-btn" data-swalk="left" title="Повернуть влево">↺</button>
+        <button type="button" class="ge3d-btn" data-swalk="fwd" title="Шаг вперёд">↑ Шаг</button>
+        <button type="button" class="ge3d-btn" data-swalk="back" title="Шаг назад">↓</button>
+        <button type="button" class="ge3d-btn" data-swalk="right" title="Повернуть вправо">↻</button>
+        <button type="button" class="ge3d-btn" data-swalk="down_z" title="Ближе к дому">▼ Ближе</button>
+        <button type="button" class="ge3d-btn" data-swalk="up_z" title="Выше над двором">▲ Выше</button>
+        <button type="button" class="ge3d-btn on" data-swalk="ya360" title="Фото улицы 360° в Яндекс.Панорамах">Яндекс 360°</button>
+        <button type="button" class="ge3d-btn" data-swalk="gsv360" title="Google Street View 360°">Google 360°</button>
+        <button type="button" class="ge3d-btn" data-swalk="pastvu" title="Старые архивные фото двора">Архив фото</button>
+        <button type="button" class="ge3d-btn" data-swalk="up" title="Выйти из режима улицы">✕</button>
       </div>
 
       <div id="ge3d-los-box" class="ge3d-los-box hidden">
@@ -640,8 +686,8 @@ function buildUi() {
       </div>
     </div>
     <div class="ge3d-foot">
-      <span id="ge3d-status">Инициализация 3D-модуля…</span>
-      <span id="ge3d-telem">ЛКМ — перемещение · ПКМ / Ctrl+мышь — наклон 3D · Колесо — приближение вплотную к дому (Z22)</span>
+      <span id="ge3d-status">Готов к поиску дома или улицы…</span>
+      <span id="ge3d-telem">Перетаскивание — движение · Два пальца / ПКМ — наклон 3D</span>
     </div>`;
   document.body.appendChild(root);
   bindUiEvents(root);
@@ -659,6 +705,12 @@ function updateLayerBadge() {
   const cnt = Object.values(state.layers).filter(Boolean).length + (state.nearbyPts.length ? 1 : 0);
   const el = $('#ge3d-ly-cnt');
   if (el) el.textContent = String(cnt);
+}
+function setDrawerOpen(open) {
+  state.panelOpen = !!open;
+  $('#ge3d-drawer')?.classList.toggle('open', state.panelOpen);
+  $('#ge3d-scrim')?.classList.toggle('open', state.panelOpen);
+  $('#ge3d-layers-btn')?.classList.toggle('on', state.panelOpen);
 }
 
 /* ─────────── Навигация по улице 3D ─────────── */
@@ -719,11 +771,11 @@ function toggleStreetMode(forceOn) {
     }
     const t = state.selected || getCameraCenter();
     flyTo(t.lat, t.lon, Math.max(t.zoom || 3, 18.9), 77);
-    setStatus('Режим 3D-улицы активен · W/A/S/D — шаги и поворот · Q/E — высота камеры · Яндекс 360° и PastVu синхронизированы');
+    setStatus('Режим 3D-улицы · нажимайте «Шаг» или поворачивайте камеру');
   } else {
     const c = getCameraCenter();
     flyTo(c.lat, c.lon, Math.min(c.zoom || 15.5, 15.5), 52);
-    setStatus('Выход из режима 3D-улицы');
+    setStatus('Обзор квартала');
   }
 }
 
@@ -733,8 +785,8 @@ async function scanNearby3D() {
   const cat = NEARBY_CATS[catKey] || NEARBY_CATS.cams;
   const stEl = $('#ge3d-near-st');
   const c = state.selected || getCameraCenter();
-  if (stEl) stEl.textContent = 'Сканирую OpenStreetMap вокруг точки…';
-  setStatus('Радар OSM: ищу «' + cat.label + '» вокруг ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '…');
+  if (stEl) stEl.textContent = 'Ищу объекты вокруг точки…';
+  setStatus('Поиск «' + cat.label + '» в радиусе 500 м…');
   const q = `[out:json][timeout:14];(${cat.q.replace(/\{lat\}/g, c.lat.toFixed(5)).replace(/\{lon\}/g, c.lon.toFixed(5))});out center 120;`;
   let data = null;
   for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
@@ -747,7 +799,7 @@ async function scanNearby3D() {
     } catch (_) {}
   }
   if (!data || !Array.isArray(data.elements)) {
-    if (stEl) stEl.textContent = 'Сервер Overpass перегружен — повторите через пару секунд.';
+    if (stEl) stEl.textContent = 'Сервер временно занят — повторите через пару секунд.';
     return;
   }
   state.nearbyPts = data.elements.map(el => {
@@ -756,21 +808,31 @@ async function scanNearby3D() {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
     const t = el.tags || {};
     const isCam = t.man_made === 'surveillance';
-    const name = t.name || (isCam ? 'Камера наблюдения' + (t['surveillance:type'] ? ' (' + t['surveillance:type'] + ')' : '') : (t.shop || t.amenity || t.railway || t.highway || 'Объект OSM'));
+    const name = t.name || (isCam ? 'Камера наблюдения' + (t['surveillance:type'] ? ' (' + t['surveillance:type'] + ')' : '') : (t.shop || t.amenity || t.railway || t.highway || 'Объект'));
     const sub = [t['addr:street'], t['addr:housenumber'], t.operator, t.opening_hours].filter(Boolean).join(' · ');
     return { lat, lon: wrapLon(lon), title: (isCam ? '🎥 ' : '◈ ') + name, desc: sub || cat.label, isCam };
   }).filter(Boolean);
   updateLayerBadge();
   refreshOverlays();
-  if (stEl) stEl.textContent = state.nearbyPts.length ? `Найдено объектов: ${state.nearbyPts.length} (отмечены на 3D-сцене)` : 'В радиусе 500 м таких отметок в OSM пока нет.';
-  if (state.nearbyPts.length) flyTo(c.lat, c.lon, Math.max(getCameraCenter().zoom || 15, 17.2), 62);
+  if (stEl) stEl.textContent = state.nearbyPts.length ? `Найдено: ${state.nearbyPts.length} шт. (показаны на карте)` : 'В радиусе 500 м таких отметок не найдено.';
+  if (state.nearbyPts.length) {
+    if (window.innerWidth <= 920) setDrawerOpen(false);
+    flyTo(c.lat, c.lon, Math.max(getCameraCenter().zoom || 15, 17.2), 62);
+  }
 }
 
 /* ─────────── Привязка событий UI ─────────── */
 function bindUiEvents(root) {
   $('#ge3d-close', root).onclick = close;
   $('#ge3d-engine', root).onchange = e => switchEngine(e.target.value);
-  $('#ge3d-base', root).onchange = e => setBasemap(e.target.value);
+  const syncBase = val => {
+    setBasemap(val);
+    if ($('#ge3d-base', root)) $('#ge3d-base', root).value = val;
+    if ($('#ge3d-base-top', root)) $('#ge3d-base-top', root).value = val;
+  };
+  $('#ge3d-base', root).onchange = e => syncBase(e.target.value);
+  if ($('#ge3d-base-top', root)) $('#ge3d-base-top', root).onchange = e => syncBase(e.target.value);
+
   $('#ge3d-street-btn', root).onclick = () => toggleStreetMode();
   $('#ge3d-street-bar', root).onclick = e => {
     const b = e.target.closest('[data-swalk]');
@@ -781,6 +843,7 @@ function bindUiEvents(root) {
     if (!b) return;
     const p = QUICK_PLACES[+b.dataset.qp];
     if (p) {
+      if (window.innerWidth <= 920) setDrawerOpen(false);
       flyTo(p.lat, p.lon, p.z, 64);
       selectPoint(p.lat, p.lon, p.label);
     }
@@ -802,37 +865,31 @@ function bindUiEvents(root) {
       });
     }
     if (state.tac) state.tac.draw();
-    setStatus('Тактическая координатная сетка: ' + (state.grid3d ? 'включена' : 'выключена'));
+    setStatus('Координатная сетка: ' + (state.grid3d ? 'включена' : 'скрыта'));
   };
   $('#ge3d-terrain', root).onclick = () => {
     state.terrain3d = !state.terrain3d;
     $('#ge3d-terrain').classList.toggle('on', state.terrain3d);
     applyMapLibreTerrain();
-    setStatus('Горный 3D-рельеф высот: ' + (state.terrain3d ? 'включён' : 'выключен (максимальная чёткость дворов и улиц)'));
+    setStatus('Горный рельеф: ' + (state.terrain3d ? 'включён' : 'выключен (высокая чёткость дворов)'));
   };
   $('#ge3d-bldg', root).onclick = () => {
     state.buildings3d = !state.buildings3d;
     $('#ge3d-bldg').classList.toggle('on', state.buildings3d);
     applyMapLibreBuildings();
-    setStatus('3D-здания, дворы и номера домов: ' + (state.buildings3d ? 'включены' : 'скрыты'));
+    setStatus('3D-дома и номера: ' + (state.buildings3d ? 'включены' : 'скрыты'));
   };
   $('#ge3d-orbit', root).onclick = () => toggleOrbit();
-  $('#ge3d-layers-btn', root).onclick = () => {
-    state.panelOpen = !state.panelOpen;
-    $('#ge3d-drawer').classList.toggle('open', state.panelOpen);
-    $('#ge3d-layers-btn').classList.toggle('on', state.panelOpen);
-  };
-  $('#ge3d-drawer-x', root).onclick = () => {
-    state.panelOpen = false;
-    $('#ge3d-drawer').classList.remove('open');
-    $('#ge3d-layers-btn').classList.remove('on');
-  };
+  $('#ge3d-layers-btn', root).onclick = () => setDrawerOpen(!state.panelOpen);
+  $('#ge3d-drawer-x', root).onclick = () => setDrawerOpen(false);
+  $('#ge3d-scrim', root).onclick = () => setDrawerOpen(false);
   $('#ge3d-shot', root).onclick = exportScreenshot;
   $('#ge3d-north', root).onclick = resetNorth;
   $('#ge3d-sync2d', root).onclick = () => {
     const c = current2DCenter();
+    if (window.innerWidth <= 920) setDrawerOpen(false);
     flyTo(c.lat, c.lon, Math.max(c.zoom || 5, 15), 55);
-    setStatus('Камера синхронизирована с центром 2D-карты');
+    setStatus('Перелёт к центру 2D-карты');
   };
   $('#ge3d-clear-draw', root).onclick = () => {
     state.rulerPts = [];
@@ -843,7 +900,7 @@ function bindUiEvents(root) {
     $('#ge3d-los-box').classList.add('hidden');
     updateLayerBadge();
     refreshOverlays();
-    setStatus('Секторы камер, замеры и временные слои очищены');
+    setStatus('Все замеры и секторы очищены');
   };
   $('#ge3d-los-x', root).onclick = () => $('#ge3d-los-box').classList.add('hidden');
 
@@ -851,16 +908,20 @@ function bindUiEvents(root) {
     b.onclick = () => {
       state.mode = b.dataset.gmode;
       state.fovStart = null;
-      $$('[data-gmode]', root).forEach(x => x.classList.toggle('on', x === b));
-      if (state.mode === 'fov') setStatus('Сектор камеры 3D: кликните 1 — где установлена камера/свидетель, кликните 2 — куда направлен взгляд');
-      else if (state.mode === 'ruler') { state.rulerPts = []; setStatus('3D-линейка: кликайте по точкам для расчёта дистанции и азимута'); }
-      else if (state.mode === 'los') { state.losPts = []; setStatus('Прямая видимость (LOS): выберите точку наблюдателя A, затем цель B'); }
-      else setStatus('Режим точки: кликните по любому дому, двору или улице для GEOINT-разбора');
+      $$('[data-gmode]', root).forEach(x => x.classList.toggle('on', x.dataset.gmode === state.mode));
+      if (window.innerWidth <= 920 && b.closest('#ge3d-drawer')) setDrawerOpen(false);
+      if (state.mode === 'fov') setStatus('Сектор камеры: нажмите 1 — где камера, нажмите 2 — куда смотрит');
+      else if (state.mode === 'ruler') { state.rulerPts = []; setStatus('Линейка: отмечайте точки на карте для расчёта расстояния'); }
+      else if (state.mode === 'los') { state.losPts = []; setStatus('Видимость: отметьте точку А, затем точку Б'); }
+      else setStatus('Нажмите на любой дом или улицу для подробностей');
     };
   });
 
   $$('[data-pitch]', root).forEach(b => {
-    b.onclick = () => setCameraPitch(Number(b.dataset.pitch));
+    b.onclick = () => {
+      if (window.innerWidth <= 920) setDrawerOpen(false);
+      setCameraPitch(Number(b.dataset.pitch));
+    };
   });
 
   $$('[data-gly]', root).forEach(chk => {
@@ -2517,7 +2578,7 @@ function exportScreenshot() {
     g.fillStyle = '#e5e5eb';
     g.font = '600 12px "JetBrains Mono",monospace';
     const c = getCameraCenter();
-    g.fillText(`GOD EYE v4.0 · 3D GEOINT · ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)} · ${new Date().toISOString().slice(0, 19)}Z`, 14, out.height - 12);
+    g.fillText(`GOD EYE v5.0 · 3D GEOINT · ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)} · ${new Date().toISOString().slice(0, 19)}Z`, 14, out.height - 12);
     out.toBlob(blob => {
       if (!blob) return toast('Не удалось сформировать PNG', { type: 'err' });
       const a = document.createElement('a');
@@ -2560,6 +2621,8 @@ async function open(opts) {
   if (opts.base && BASEMAPS[opts.base]) state.base = opts.base;
   const baseSel = $('#ge3d-base');
   if (baseSel) baseSel.value = state.base;
+  const baseTop = $('#ge3d-base-top');
+  if (baseTop) baseTop.value = state.base;
 
   if (Array.isArray(opts.tempPoints)) state.tempPoints = opts.tempPoints;
   const target = (Number.isFinite(+opts.lat) && Number.isFinite(+opts.lon))
