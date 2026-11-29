@@ -1,4 +1,5 @@
-const A = p => 'assets/food/' + p + '.jpg';
+const FOOD_VER = '3';
+const A = p => 'assets/food/' + p + '.jpg?v=' + FOOD_VER;
 
 const FOODS = {
   chicken:'Курица', turkey:'Индейка', beef:'Говядина', fish:'Рыба', salmon:'Лосось',
