@@ -1692,43 +1692,148 @@ body.board-open .toast{max-width:min(520px,90vw);box-shadow:0 12px 34px rgba(0,0
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   GOD EYE v5.0 · OBSIDIAN LUXE & MOBILE-FIRST ERGONOMICS
+   GOD EYE v5.1 · PRECISION OBSIDIAN LUXE & MOBILE-FIRST ERGONOMICS
    Строгая палитра: Чёрный · Белый · Серебро · Тёмно-красный (без синего/фиолетового)
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  --r-xs: 7px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 14px;
 }
 
-/* Мягкая архитектурная геометрия карточек, полей и кнопок */
+/* Убираем старые острые уголки-скобки, торчавшие мимо скруглённых панелей */
+.panel::before,
+.panel::after,
+.hero::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Чёткая архитектурная геометрия без торчащих рамок */
 .panel, .stat, .card, .ops-card, .tool-card, .eng-cat, .live-card, .notice, .tbl-wrap, .drop {
   border-radius: var(--r-md);
 }
-.panel::before, .modal::before {
-  border-radius: 99px;
+.ops-card, .card, .stat, .tbl-wrap, .hero {
+  overflow: hidden;
 }
-.btn, .input, .select, .textarea, .seg, .cmd-trigger, .audio-ctl, .badge, .dork-out {
+.panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+.btn, .input, .select, .textarea, .cmd-trigger, .audio-ctl, .badge, .dork-out {
   border-radius: var(--r-sm);
 }
-.seg button { border-radius: calc(var(--r-sm) - 2px); }
-.chip, .type-tabs button { border-radius: 999px; }
-.omni {
-  border-radius: var(--r-md);
-  padding-right: 5px;
+.select {
+  text-overflow: ellipsis;
+}
+
+/* Аккуратная сегментированная панель без двойных перегородок */
+.seg {
+  display: inline-flex;
   align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: rgba(0, 0, 0, 0.48);
+}
+.seg button {
+  border: 0 !important;
+  border-radius: calc(var(--r-sm) - 2px);
+  padding: 7px 11px;
+}
+.chip, .type-tabs button {
+  border-radius: 999px;
+}
+
+/* Идеально ровная поисковая строка .omni со всех 4 сторон */
+.omni {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px 4px 13px;
+  min-height: 48px;
+  border-radius: var(--r-md);
+}
+.omni.omni-xl {
+  min-height: 54px;
+  padding: 5px 6px 5px 15px;
+}
+.omni svg {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+.omni input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+}
+.omni .omni-type {
+  margin: 0;
+  border-radius: var(--r-xs);
+  flex-shrink: 0;
 }
 .omni .btn {
+  flex-shrink: 0;
+  margin: 0;
+  min-height: 38px !important;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid rgba(226, 35, 46, 0.72) !important;
   border-radius: var(--r-sm);
-  margin: 4px 0;
-  min-height: 40px;
 }
+.omni.omni-xl .btn {
+  min-height: 42px !important;
+  height: 42px;
+  padding: 0 22px;
+}
+
+/* Аккуратное боковое меню без вылетающих полосок */
 .nav a {
   margin: 2px 10px;
+  padding: 10px 12px;
   border-radius: var(--r-sm);
-  border-left-width: 2px;
+  border-left: 0;
 }
+.nav a.active::before {
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 3px;
+}
+
+/* Защита заголовков панелей, матриц и таблиц от слипания и вылета за край */
+.panel-h {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.panel-h .ph-right {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.stat-l {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.matrix {
+  overflow-x: auto;
+}
+.matrix .mh {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+@media (hover: none) {
+  .tbl .acts .btn {
+    opacity: 0.9;
+  }
+}
+
 .modal {
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -1739,6 +1844,12 @@ body.board-open .toast{max-width:min(520px,90vw);box-shadow:0 12px 34px rgba(0,0
 .map-wrap, .graph-box {
   border-radius: var(--r-lg);
   overflow: hidden;
+}
+.graph-tools .select,
+.graph-tools .input,
+.graph-tools .btn {
+  min-height: 32px !important;
+  height: 32px !important;
 }
 
 /* Затемнение под боковым меню на мобильных */
@@ -1757,76 +1868,105 @@ body.nav-open .nav-scrim {
   pointer-events: auto;
 }
 
-/* Мобильная нижняя панель навигации (как в нативном приложении) */
+/* Мобильная нижняя панель навигации */
 .mob-nav {
   display: none;
 }
 
-/* Чистая и просторная 2D-карта */
+/* ═════════ ЧИСТАЯ И ВЫВЕРЕННАЯ 2D-КАРТА БЕЗ НАЛОЖЕНИЙ ═════════ */
 .map-wrap.geo2 .gm-top {
-  left: 14px;
-  right: 14px;
-  top: 14px;
+  left: 12px;
+  right: 12px;
+  top: 12px;
   gap: 8px;
+  flex-wrap: nowrap;
   align-items: center;
 }
 .map-wrap.geo2 .gm-search {
-  border-radius: 12px;
+  flex: 0 1 350px;
+  min-width: 190px;
+  border-radius: 10px;
   overflow: visible;
 }
 .map-wrap.geo2 .gm-search .input {
-  border-radius: 12px;
-  min-height: 40px;
+  border-radius: 10px;
+  min-height: 38px;
+  height: 38px;
 }
 .map-wrap.geo2 .gm-sugg {
-  border-radius: 12px;
+  border-radius: 10px;
   margin-top: 4px;
 }
 .map-wrap.geo2 .gm-btns {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 5px;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  max-width: 100%;
 }
 .map-wrap.geo2 .gm-btns::-webkit-scrollbar { display: none; }
 .map-wrap.geo2 .gm-b {
-  border-radius: 10px;
+  border-radius: 8px;
   height: 38px;
-  padding: 0 11px;
+  padding: 0 10px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 .map-wrap.geo2 .gm-rail {
-  top: 68px;
-  left: 14px;
-  border-radius: 13px;
-  padding: 5px;
+  top: 62px;
+  left: 12px;
+  border-radius: 11px;
+  padding: 4px;
   gap: 4px;
 }
 .map-wrap.geo2 .gm-rail > button {
-  border-radius: 9px;
-  width: 38px;
-  height: 38px;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
 }
-.map-wrap.geo2 .gm-pop,
-.map-wrap.geo2 .gm-panel,
+.map-wrap.geo2 .gm-rad {
+  position: absolute;
+  z-index: 645;
+  left: 60px;
+  top: 62px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: rgba(9, 9, 13, 0.96);
+  border: 1px solid rgba(226, 35, 46, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+}
+.map-wrap.geo2 .gm-pop {
+  top: 60px;
+  right: 12px;
+  border-radius: 12px;
+}
+.map-wrap.geo2 .gm-panel {
+  top: 60px;
+  right: 12px;
+  border-radius: 12px;
+}
 .map-wrap.geo2 .gm-menu,
 .map-wrap.geo2 .gm-chart {
-  border-radius: 15px;
+  border-radius: 12px;
 }
 .leaflet-popup-content-wrapper {
-  border-radius: 14px !important;
+  border-radius: 12px !important;
 }
 .leaflet-bar {
-  border-radius: 10px !important;
+  border-radius: 9px !important;
   overflow: hidden;
 }
 
-/* ═════════ МОБИЛЬНАЯ ЭРГОНОМИКА (СМАРТФОНЫ И ПЛАНШЕТЫ <= 960px) ═════════ */
+/* ═════════ ПЛАНШЕТЫ И СМАРТФОНЫ (<= 960px) ═════════ */
 @media (max-width: 960px) {
+  .form-grid.g6 .sp1,
+  .form-grid.g6 .sp2 {
+    grid-column: span 3;
+  }
   #sidebar {
     z-index: 105;
     width: min(300px, 86vw);
@@ -1840,7 +1980,7 @@ body.nav-open .nav-scrim {
   }
   .crumbs {
     font-size: 11px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
   }
   .top-quick-grp .hide-sm {
     display: none !important;
@@ -1872,10 +2012,10 @@ body.nav-open .nav-scrim {
     align-items: center;
     gap: 2px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(8, 8, 11, 0.95);
+    background: rgba(8, 8, 11, 0.96);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(20px);
-    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.68);
     -webkit-tap-highlight-color: transparent;
   }
   body.intro-active .mob-nav,
@@ -1889,19 +2029,19 @@ body.nav-open .nav-scrim {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    height: 50px;
+    height: 48px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     background: transparent;
     color: var(--muted);
     font: 500 10px/1.1 var(--f-body);
     text-decoration: none;
     cursor: pointer;
-    transition: color 0.18s, background 0.18s, transform 0.15s;
+    transition: color 0.18s, background 0.18s;
   }
   .mob-nav svg {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.7;
@@ -1910,7 +2050,7 @@ body.nav-open .nav-scrim {
   }
   .mob-nav .active {
     color: #fff;
-    background: rgba(226, 35, 46, 0.18);
+    background: rgba(226, 35, 46, 0.2);
   }
   .mob-nav .active svg {
     color: var(--crimson-3);
@@ -1922,6 +2062,86 @@ body.nav-open .nav-scrim {
   }
 }
 
+/* ═════════ МОБИЛЬНАЯ АДАПТАЦИЯ 2D-КАРТЫ (<= 840px) ═════════ */
+@media (max-width: 840px) {
+  .map-wrap.geo2 {
+    height: min(72vh, 560px);
+  }
+  .map-wrap.geo2 .gm-top {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .map-wrap.geo2 .gm-search {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+  .map-wrap.geo2 .gm-btns {
+    flex: none;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  /* Оставляем справа 54px под кнопки масштаба + / − Leaflet, чтобы не перекрывались */
+  .map-wrap.geo2 .gm-rail {
+    top: auto;
+    left: 8px;
+    right: auto;
+    bottom: 10px;
+    transform: none;
+    flex-direction: row;
+    align-items: center;
+    max-width: calc(100% - 62px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 6px;
+    background: rgba(9, 9, 13, 0.95);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+  }
+  .map-wrap.geo2 .gm-rail::-webkit-scrollbar { display: none; }
+  .map-wrap.geo2 .gm-rail > button {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+  }
+  .map-wrap.geo2 .gm-rad {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 60px;
+    white-space: normal;
+  }
+  .map-wrap.geo2 .gm-rad label {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .map-wrap.geo2 .map-coords,
+  .map-wrap.geo2 .gm-zoom {
+    display: none;
+  }
+  .map-wrap.geo2 .gm-pop {
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: 60px !important;
+    width: auto !important;
+    max-height: 56vh;
+    overflow-y: auto;
+  }
+  .map-wrap.geo2 .gm-panel {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-height: 64vh;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
 /* ═════════ УЗКИЕ ЭКРАНЫ СМАРТФОНОВ (<= 760px) ═════════ */
 @media (max-width: 760px) {
   /* Защита от авто-зума iOS/Android при нажатии на поле ввода (строго >= 16px) */
@@ -1929,12 +2149,37 @@ body.nav-open .nav-scrim {
     font-size: 16px !important;
   }
   .btn {
-    min-height: 42px;
+    min-height: 40px;
   }
   .btn-sm {
-    min-height: 36px;
-    padding: 6px 11px;
+    min-height: 34px;
+    padding: 6px 10px;
     font-size: 11px;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .omni {
+    padding: 4px 4px 4px 10px;
+    gap: 6px;
+  }
+  .omni .btn {
+    padding: 0 14px;
+    letter-spacing: 0.08em;
+  }
+
+  /* Компактные хлебные крошки и звуковое меню, не вылезающие за экран */
+  .crumbs > span:first-child,
+  .crumbs > .sep:first-of-type {
+    display: none;
+  }
+  .audio-pop {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    z-index: 120;
   }
 
   /* На главном экране сначала поиск и кнопки, а сразу под ними — компактное интерактивное Око */
@@ -1944,20 +2189,20 @@ body.nav-open .nav-scrim {
   }
   .hero-side {
     order: -1;
-    padding: 20px 16px 18px;
-    gap: 14px;
+    padding: 18px 15px 16px;
+    gap: 13px;
   }
   .hero-title {
-    font-size: 28px;
-    letter-spacing: 0.16em;
+    font-size: 26px;
+    letter-spacing: 0.14em;
   }
   .hero-lead {
     font-size: 13.5px;
     line-height: 1.5;
   }
   .hero-eye {
-    min-height: 220px;
-    max-height: 230px;
+    min-height: 210px;
+    max-height: 220px;
     border-bottom: 0;
     border-top: 1px solid var(--line);
   }
@@ -1993,15 +2238,43 @@ body.nav-open .nav-scrim {
   .ops-card {
     padding: 14px 15px;
   }
+
+  /* Карточки статистики: цифры и длинные русские подписи без наезда спарклайнов */
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .stat {
-    padding: 13px 14px;
+    padding: 12px 13px;
   }
-  .stat-val {
-    font-size: 24px;
+  .stat-n {
+    font-size: 1.55rem;
+  }
+  .stat-l {
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+  }
+  .stat .spark {
+    display: none;
+  }
+
+  /* Настройки на телефоне: тумблеры справа, а списки, ползунки и поля на всю ширину */
+  .set-row {
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .set-row .audio-range,
+  .set-row .set-fx-tests {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .set-fx-tests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .set-fx-tests .btn {
+    flex: 1 1 calc(50% - 4px);
   }
 
   /* Удобные панели фильтров и заголовки разделов */
@@ -2026,8 +2299,11 @@ body.nav-open .nav-scrim {
     flex: 1 1 100%;
     min-width: 100%;
   }
-  .toolbar .select {
+  .toolbar .select,
+  #ar-from,
+  #ar-to {
     flex: 1 1 calc(50% - 4px);
+    width: auto !important;
     min-width: 0;
   }
 
@@ -2039,7 +2315,7 @@ body.nav-open .nav-scrim {
   .modal, .modal.wide, .modal.narrow {
     width: 100%;
     max-height: 92vh;
-    border-radius: 20px 20px 0 0;
+    border-radius: 18px 18px 0 0;
     border-left: 0;
     border-right: 0;
     border-bottom: 0;
@@ -2053,80 +2329,33 @@ body.nav-open .nav-scrim {
   .dr-b { padding: 16px; }
   .dr-f { padding: 12px 16px; }
 
-  /* 2D-карта на телефоне: поиск сверху, инструменты удобным доком снизу! */
-  .map-wrap.geo2 {
-    height: min(72vh, 560px);
-    margin: 0 -4px;
-  }
-  .map-wrap.geo2 .gm-top {
-    left: 10px;
-    right: 10px;
-    top: 10px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .map-wrap.geo2 .gm-search {
-    width: 100%;
-    max-width: none;
-  }
-  .map-wrap.geo2 .gm-rail {
-    top: auto;
-    left: 50%;
-    bottom: 10px;
-    transform: translateX(-50%);
-    flex-direction: row;
-    align-items: center;
-    max-width: calc(100% - 20px);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 5px 7px;
-    background: rgba(9, 9, 13, 0.94);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-  }
-  .map-wrap.geo2 .gm-rail::-webkit-scrollbar { display: none; }
-  .map-wrap.geo2 .gm-rail > button {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-  }
-  .map-wrap.geo2 .gm-rad {
-    position: fixed;
-    left: 16px !important;
-    right: 16px !important;
-    top: auto !important;
-    bottom: calc(136px + env(safe-area-inset-bottom)) !important;
-    z-index: 650;
-  }
-  .map-wrap.geo2 .map-coords,
-  .map-wrap.geo2 .gm-zoom {
-    display: none;
-  }
-  .map-wrap.geo2 .gm-pop {
-    left: 8px !important;
-    right: 8px !important;
-    top: auto !important;
-    bottom: 62px !important;
-    width: auto !important;
-    max-height: 56vh;
-    overflow-y: auto;
-  }
-  .map-wrap.geo2 .gm-panel {
-    left: 0;
-    right: 0;
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    max-height: 64vh;
-    border-radius: 18px 18px 0 0;
-  }
-
-  /* Граф связей на телефоне */
+  /* Граф связей на телефоне: компактные однорядные панели без перекрытия холста */
   .graph-box {
     height: 460px;
   }
+  .graph-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .graph-tools::-webkit-scrollbar { display: none; }
+  .graph-tools > * {
+    flex-shrink: 0;
+  }
   .graph-tools .input {
-    width: 100%;
+    width: 155px;
+    font-size: 14px !important;
+  }
+  .graph-legend {
+    right: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .graph-legend::-webkit-scrollbar { display: none; }
+  .graph-legend span {
+    flex-shrink: 0;
   }
   .graph-hint {
     display: none;
@@ -2356,7 +2585,7 @@ body.nav-open .nav-scrim {
           </button>
           <button type="button" class="ops-card" data-go="cases">
             <small>РАССЛЕДОВАНИЯ И ПАМЯТЬ</small>
-            <b>🕵️ Детективный Штаб v5.0</b>
+            <b>🕵️ Детективный Штаб v5.1</b>
             <span>Доска с красными нитями, проверка алиби, поминутная хроника и восстановление забытых историй.</span>
           </button>
           <button type="button" class="ops-card" data-go="connections">
@@ -2988,7 +3217,7 @@ body.nav-open .nav-scrim {
 'use strict';
 
 const GE = window.GE = window.GE || {};
-GE.VERSION = '5.0.0';
+GE.VERSION = '5.1.0';
 
 /* ─────────── Утилиты ─────────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -13648,10 +13877,10 @@ GEO.init = () => {
         <button data-mmode="ruler" title="Линейка и профиль высоты: кликайте по точкам, двойной клик завершает">${ic('ruler')}</button>
         <button data-mmode="area" title="Площадь двора или участка: двойной клик замыкает контур">${ic('area')}</button>
         <button id="map-clear-tools" title="Очистить круги, пеленги, секторы камер и замеры">${ic('clear')}</button>
-        <div class="gm-rad hidden" id="gm-rad"><label>Радиус<select class="select" id="map-rad-km">${[0.1, 0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250].map(v => `<option value="${v}"${v === 2 ? ' selected' : ''}>${v < 1 ? (v * 1000) + ' м' : v + ' км'}</option>`).join('')}</select></label></div>
-        <div class="gm-rad hidden" id="gm-bear-box" style="top:80px"><label>Азимут°<input class="input mono" type="number" id="map-bear-az" value="45" min="0" max="360" style="width:62px">Дальность км<input class="input mono" type="number" id="map-bear-km" value="5" min="0.1" max="500" step="0.5" style="width:64px"></label></div>
-        <div class="gm-rad hidden" id="gm-fov-box" style="top:120px"><label>Угол°<input class="input mono" type="number" id="map-fov-deg" value="68" min="15" max="160" style="width:58px">Дальность м<input class="input mono" type="number" id="map-fov-m" value="140" min="20" max="1000" step="10" style="width:68px"></label></div>
       </div>
+      <div class="gm-rad hidden" id="gm-rad"><label>Радиус<select class="select" id="map-rad-km">${[0.1, 0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250].map(v => `<option value="${v}"${v === 2 ? ' selected' : ''}>${v < 1 ? (v * 1000) + ' м' : v + ' км'}</option>`).join('')}</select></label></div>
+      <div class="gm-rad hidden" id="gm-bear-box"><label>Азимут°<input class="input mono" type="number" id="map-bear-az" value="45" min="0" max="360" style="width:62px">Дальность км<input class="input mono" type="number" id="map-bear-km" value="5" min="0.1" max="500" step="0.5" style="width:64px"></label></div>
+      <div class="gm-rad hidden" id="gm-fov-box"><label>Угол°<input class="input mono" type="number" id="map-fov-deg" value="68" min="15" max="160" style="width:58px">Дальность м<input class="input mono" type="number" id="map-fov-m" value="140" min="20" max="1000" step="10" style="width:68px"></label></div>
       <div class="gm-pop hidden" id="gm-base-pop"></div>
       <div class="gm-pop hidden" id="gm-io-pop"></div>
       <aside class="gm-panel off" id="gm-panel"></aside>
@@ -19479,7 +19708,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else wireProLab();
 })();
 </script>
-<script src="geo3d.js"></script>
-<script src="case-studio.js"></script>
+<script src="geo3d.js?v=5.1.0"></script>
+<script src="case-studio.js?v=5.1.0"></script>
 </body>
 </html>
