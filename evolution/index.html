@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="theme-color" content="#08090c">
+<title>APEX · еда, тело, внешность — твоя система</title>
+<meta name="description" content="Персональный расчёт калорий и БЖУ, 44 рецепта с фото, меню на день, список покупок, оценка внешности по фото, тренировки, сон и трекер привычек.">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%23ff7a2f'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%230b0b0f'/%3E%3C/svg%3E">
+<meta property="og:title" content="APEX · еда, тело, внешность">
+<meta property="og:description" content="Расчёт калорий и БЖУ, 44 рецепта с фото, меню на день и оценка внешности по фото.">
+<meta property="og:type" content="website">
+<link rel="preload" as="image" href="assets/food/chicken-rice.jpg">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#food"><span class="dot">◆</span>APEX <span>/ система</span></a>
+    <nav class="tnav">
+      <a href="#food" data-nav="food">Еда</a>
+      <a href="#looks" data-nav="looks">Внешность</a>
+      <a href="#body" data-nav="body">Тренировки</a>
+      <a href="#sleep" data-nav="sleep">Сон</a>
+      <a href="#track" data-nav="track">Трекер</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <span class="kicker"><i></i> персональная система · без воды</span>
+    <h1>Твоё тело<br>считается <em>здесь</em>.</h1>
+    <p class="sub">Введи вес, рост, возраст и цель — получи калории, БЖУ, меню с фото и рецептами, план на день и разбор внешности. Никаких «пейте больше воды» — только цифры и действия.</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>44</b><span>рецепта с фото</span></div>
+      <div class="hstat"><b>6</b><span>сфер жизни</span></div>
+      <div class="hstat"><b>0</b><span>лишних слов</span></div>
+    </div>
+  </div>
+
+  <!-- ============ FOOD ============ -->
+  <section id="food">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Еда — это 70% результата</h2>
+      <p>Считается по формуле Миффлина-Сан Жеора — той же, что используют диетологи.</p>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-t">
+        <h3>1 · Твои данные</h3>
+        <span class="hint">Меняется — всё пересчитывается</span>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Пол</label>
+          <select id="sex" class="input">
+            <option value="m">Мужской</option>
+            <option value="f">Женский</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Возраст, лет</label>
+          <input id="age" class="input" type="number" inputmode="numeric" min="12" max="90" value="24">
+        </div>
+        <div class="field">
+          <label>Рост, см</label>
+          <input id="height" class="input" type="number" inputmode="numeric" min="120" max="230" value="178">
+        </div>
+        <div class="field">
+          <label>Вес, кг</label>
+          <input id="weight" class="input" type="number" inputmode="decimal" min="30" max="250" value="76">
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Активность в день</label>
+        <select id="act" class="input">
+          <option value="1.2">Сидячая · офис, почти без ходьбы</option>
+          <option value="1.375">Лёгкая · 3–5 тыс. шагов</option>
+          <option value="1.55">Средняя · тренировки 3–4 раза в неделю</option>
+          <option value="1.725">Высокая · 5–6 тренировок или физическая работа</option>
+          <option value="1.9">Очень высокая · спорт каждый день</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label>Цель</label>
+        <div class="chips" id="goalChips">
+          <button class="chip" data-goal="gain">Набор массы</button>
+          <button class="chip" data-goal="keep">Держать форму</button>
+          <button class="chip" data-goal="cut">Сушка</button>
+        </div>
+      </div>
+      <button class="btn" id="calcBtn" style="margin-top:16px">Пересчитать под меня →</button>
+
+      <div class="result">
+        <div class="kcal"><b id="kcal">2400</b><span>ккал / день</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px;font-weight:600" id="goalTitle">Держу форму</div>
+        <div style="font-size:12.5px;color:var(--dim);margin-top:2px" id="goalNote">Поддержание. Всё стабильно.</div>
+        <div class="macros">
+          <div class="macro"><b id="prot" style="color:var(--ok)">140</b><span>белок, г</span></div>
+          <div class="macro"><b id="fat">75</b><span>жиры, г</span></div>
+          <div class="macro"><b id="carb">270</b><span>углеводы, г</span></div>
+        </div>
+        <div class="bju"><i id="bjuP" style="width:25%"></i><i id="bjuF" style="width:28%"></i><i id="bjuC" style="width:47%"></i></div>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i>белки <b id="legP">25%</b></span>
+          <span><i style="background:var(--acc2)"></i>жиры <b id="legF">28%</b></span>
+          <span><i style="background:var(--ok)"></i>углеводы <b id="legC">47%</b></span>
+        </div>
+        <div class="bmi-row">
+          <span>ИМТ <b id="bmiVal">24</b></span>
+          <span class="badge" id="bmiBadge">Норма</span>
+          <span>· вода <b id="waterVal">2.5 л</b></span>
+          <span>· на приём <b id="mealP">47 г</b> белка</span>
+        </div>
+        <div class="note">🍽 <span>Базовый обмен <b id="tdeeVal">2100</b> ккал — это то, что ты тратишь ничего не делая. Всё, что выше или ниже, — уже управление весом.</span></div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-t">
+        <h3>2 · Что любишь и что нет</h3>
+        <span class="hint">Влияет на подбор блюд</span>
+      </div>
+      <div class="filter-group">
+        <span>❤ Люблю — нажми, чтобы отметить</span>
+        <div class="chips" id="likeChips"></div>
+      </div>
+      <div class="filter-group" style="margin-top:14px">
+        <span>✕ Не буду есть — эти продукты исчезнут из рецептов</span>
+        <div class="chips" id="dislikeChips"></div>
+      </div>
+      <div class="filter-group" style="margin-top:14px">
+        <span>⚑ Ограничения</span>
+        <div class="chips" id="tabooChips"></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="field">
+          <label>Бюджет</label>
+          <div class="chips" id="budgetChips">
+            <button class="chip" data-budget="1">Эконом</button>
+            <button class="chip" data-budget="2">Средне</button>
+            <button class="chip" data-budget="3">Не важно</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Время готовки</label>
+          <div class="chips" id="timeChips">
+            <button class="chip" data-time="15">до 15 мин</button>
+            <button class="chip" data-time="30">до 30 мин</button>
+            <button class="chip" data-time="60">не важно</button>
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label>Приёмов пищи в день</label>
+        <div class="chips" id="mealChips">
+          <button class="chip" data-meals="3">3</button>
+          <button class="chip" data-meals="4">4</button>
+          <button class="chip" data-meals="5">5</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-t">
+        <h3>3 · Меню на день</h3>
+        <span class="hint">Под твои калории</span>
+      </div>
+      <div id="menuPlan"><div class="empty">Нажми «Собрать меню» — подберу блюда под твои калории и вкусы.</div></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn" id="menuBuild">Собрать меню</button>
+        <button class="btn ghost" id="menuShuffle" style="width:auto;padding:0 18px">↻</button>
+      </div>
+      <details style="margin-top:16px">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--acc2);list-style:none">▸ Список покупок на день</summary>
+        <div id="shoppingList" style="margin-top:12px"><div class="empty">Список появится вместе с меню.</div></div>
+      </details>
+    </div>
+
+    <div class="card flat reveal" style="padding:0;background:none;border:0;box-shadow:none">
+      <div class="card-t" style="padding:0 2px">
+        <h3>4 · Рецепты с фото</h3>
+        <span class="hint" id="recipeCount">44 рецепта</span>
+      </div>
+      <div class="filters" id="mealFilter">
+        <button class="chip on" data-meal="all">Все</button>
+        <button class="chip" data-meal="breakfast">Завтрак</button>
+        <button class="chip" data-meal="lunch">Обед</button>
+        <button class="chip" data-meal="dinner">Ужин</button>
+        <button class="chip" data-meal="snack">Перекус</button>
+        <button class="chip cool" id="fitOnly" style="margin-left:auto">⚙ Под меня</button>
+      </div>
+      <div class="recipe-sort">
+        <label for="sortSel">Сортировка</label>
+        <select id="sortSel" class="input">
+          <option value="fit">Под меня</option>
+          <option value="fast">Сначала быстрые</option>
+          <option value="kcalAsc">Меньше калорий</option>
+          <option value="kcalDesc">Больше калорий</option>
+          <option value="prot">Больше белка</option>
+          <option value="cheap">Дешевле</option>
+        </select>
+      </div>
+      <div class="recipes" id="recipes"></div>
+      <div id="recipeMore"></div>
+    </div>
+  </section>
+
+  <!-- ============ LOOKS ============ -->
+  <section id="looks">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Внешность: оценка и точки роста</h2>
+      <p>Загрузи фото — разбор по свету, резкости, кадру, симметрии и тону. Без «вы красивый», только измеримое.</p>
+    </div>
+
+    <div class="appear-grid">
+      <div>
+        <div class="card reveal">
+          <div class="card-t"><h3>Фото</h3><span class="hint">Обрабатывается в браузере</span></div>
+          <label class="drop" for="photoInput">
+            <div class="ic">📷</div>
+            <b>Загрузить фото лица</b>
+            <span>Ничего не загружается на сервер — всё считается на телефоне</span>
+          </label>
+          <input id="photoInput" type="file" accept="image/*" style="display:none">
+          <p id="photoHint" style="font-size:12px;color:var(--dim);margin-top:10px;text-align:center">Лучше всего: дневной свет, лицо в кадре, без фильтров.</p>
+          <div class="photo-prev" id="photoPrev"><img id="photoPrevImg" alt="Твоё фото"></div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-t"><h3>Разбор кадра</h3></div>
+          <div class="score-big">
+            <div class="ring" id="ring" style="--p:50"><b><span id="scoreNum">50</span><small>/100</small></b></div>
+            <div class="sc-t">
+              <b id="scoreTitle">Загрузи фото</b>
+              <span id="scoreSub">Покажу конкретные шкалы и что переснять.</span>
+            </div>
+          </div>
+          <div class="metrics" id="metricList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card reveal">
+          <div class="card-t"><h3>Привычки внешности</h3><span class="hint">Нажми, что уже делаешь</span></div>
+          <div class="chips" id="lookChips">
+            <button class="chip" data-look="sleep">Сон <small>7 ч</small></button>
+            <button class="chip" data-look="water">Вода <small>2 л</small></button>
+            <button class="chip" data-look="skin">Очищение и уход</button>
+            <button class="chip" data-look="spf">СПФ днём</button>
+            <button class="chip" data-look="hair">Стрижка раз в месяц</button>
+            <button class="chip" data-look="teeth">Зубы и дыхание</button>
+            <button class="chip" data-look="posture">Осанка</button>
+            <button class="chip" data-look="clothes">Одежда по размеру</button>
+          </div>
+          <div class="note" style="margin-top:14px">Нажми на «Сон» или «Воду» ещё раз — значение растёт. Это твоя реальность, а не цель.</div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-t"><h3>Твои 5 шагов</h3></div>
+          <ul class="faceplan" id="facePlan"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRAINING ============ -->
+  <section id="body">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Тренировки под твоё место</h2>
+      <p>Зал, дом или улица. Программа меняется от уровня и количества дней.</p>
+    </div>
+    <div class="card reveal">
+      <div class="filter-group">
+        <span>Где тренируешься</span>
+        <div class="chips" id="levelChips">
+          <button class="chip" data-lvl="gym">Зал</button>
+          <button class="chip" data-lvl="home">Дом</button>
+          <button class="chip" data-lvl="street">Улица</button>
+        </div>
+      </div>
+      <div class="filter-group" style="margin-top:12px">
+        <span>Дней в неделю</span>
+        <div class="chips" id="daysChips">
+          <button class="chip" data-days="2">2</button>
+          <button class="chip" data-days="3">3</button>
+          <button class="chip" data-days="4">4</button>
+        </div>
+      </div>
+      <div class="days" id="dayTabs"></div>
+      <h4 id="dayTitle" style="font-size:15px;color:var(--acc2);margin-bottom:6px">День A</h4>
+      <div id="exList"></div>
+      <div class="note" style="margin-top:14px">Прогрессия — единственное, что решает: каждую неделю +1 повторение или +2.5 кг. Без этого программа мёртвая.</div>
+    </div>
+  </section>
+
+  <!-- ============ SLEEP ============ -->
+  <section id="sleep">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Сон: 5 правил и твой график</h2>
+      <p>Недосып = голод, плохое лицо и ноль прогресса в зале. Это не мотивация, это физиология.</p>
+    </div>
+    <div class="grid2" style="gap:14px;align-items:start">
+      <div class="card reveal">
+        <div class="card-t"><h3>Во сколько ложиться</h3><span class="hint">подъём</span></div>
+        <input id="wakeTime" class="input" type="time" value="07:00" style="max-width:160px">
+        <div style="margin-top:16px;font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.1em;text-transform:uppercase">Ложиться в</div>
+        <div style="font-size:42px;font-weight:800;letter-spacing:-.05em;color:var(--acc2);line-height:1.1" id="bedTime">22:45</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">Это 8 часов сна + 15 минут на засыпание.</div>
+        <div class="chips" id="bedSlots" style="margin-top:14px"></div>
+      </div>
+      <div class="card reveal">
+        <div class="card-t"><h3>Правила</h3></div>
+        <div id="sleepRules"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BRAIN ============ -->
+  <section id="brain">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>Мозг: 3 минуты в день</h2>
+      <p>Три коротких теста. Не «прокачай IQ», а разомни внимание перед работой.</p>
+    </div>
+    <div class="brain-grid">
+      <div class="card reveal">
+        <div class="card-t"><h3>Реакция</h3><span class="hint">норма 250 мс</span></div>
+        <div class="pad" id="reactPad"></div>
+      </div>
+      <div class="card reveal">
+        <div class="card-t"><h3>Память</h3><span class="hint" id="memScore">—</span></div>
+        <div class="mem" id="memGrid"></div>
+        <button class="btn-sm primary" id="memStart" style="width:100%;margin-top:10px;height:42px">Начать</button>
+      </div>
+      <div class="card reveal">
+        <div class="card-t"><h3>Счёт</h3><span class="hint" id="mathScore">Верно: 0</span></div>
+        <div class="mathbig" id="mathQ">2 × 3 = ?</div>
+        <div class="answers" id="answers"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACKER ============ -->
+  <section id="track">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>Трекер: система не работает без входа</h2>
+      <p>6 галочек в день. Данные на этом устройстве, ничего не уходит наружу.</p>
+    </div>
+    <div class="card reveal">
+      <div class="hero-stats" style="margin:0 0 16px;max-width:none">
+        <div class="hstat"><b id="lvlVal">1</b><span>уровень</span></div>
+        <div class="hstat"><b id="streakVal">0</b><span>дней подряд</span></div>
+        <div class="hstat"><b id="todayVal">0</b><span>из 6 сегодня</span></div>
+      </div>
+      <div class="xp-bar"><i id="xpFill" style="width:0%"></i></div>
+      <div class="xp-meta" id="xpMeta"><span>Уровень 1 · 0 XP</span><span>0/6 сегодня</span></div>
+      <div class="habits" id="habits" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div style="margin-bottom:8px;font-weight:700;color:var(--muted)">APEX · персональная система</div>
+    Расчёты по Mifflin-St Jeor. Это не медицинская рекомендация: при заболеваниях — к врачу.<br>
+    Все данные хранятся локально в твоём браузере.
+  </footer>
+</main>
+
+<!-- bottom nav -->
+<nav class="bnav">
+  <div class="bnav-in">
+    <a href="#food" data-nav="food"><b>🍽</b>Еда</a>
+    <a href="#looks" data-nav="looks"><b>◉</b>Вид</a>
+    <a href="#body" data-nav="body"><b>⚡</b>Тело</a>
+    <a href="#sleep" data-nav="sleep"><b>☾</b>Сон</a>
+    <a href="#track" data-nav="track"><b>✓</b>Трек</a>
+  </div>
+</nav>
+
+<!-- recipe modal -->
+<div class="modal" id="modal">
+  <div class="modal-in" id="modalIn">
+    <div class="modal-hero">
+      <img id="modalHeroImg" alt="">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"><div id="modalContent"></div></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
