@@ -5,7 +5,7 @@ const FOODS = {
   tuna:'Тунец', shrimp:'Креветки', eggs:'Яйца', cottage:'Творог', cheese:'Сыр',
   yogurt:'Йогурт', rice:'Рис', buckwheat:'Гречка', pasta:'Паста', potato:'Картофель',
   oats:'Овсянка', bread:'Хлеб', legumes:'Бобовые', avocado:'Авокадо', veg:'Овощи',
-  tomato:'Помидоры', banana:'Банан', berries:'Ягоды'
+  tomato:'Помидоры', banana:'Банан', berries:'Ягоды', nuts:'Орехи', honey:'Мёд'
 };
 
 const TABOOS = {
@@ -160,7 +160,7 @@ const RECIPES = [
 {
   id:'cottage', name:'Творог с ягодами и мёдом', img:['cottage','cottage-2'],
   kcal:320, p:28, f:8, c:32, time:5, price:1,
-  meal:['snack','breakfast'], k:['cottage','berries','banana'], t:['dairy'], goal:['cut','keep','gain'],
+  meal:['snack','breakfast'], k:['cottage','berries','banana','nuts'], t:['dairy'], goal:['cut','keep','gain'],
   short:'Самый быстрый белок: 5 минут и 28 г протеина.',
   ing:[['Творог 5%','200 г'],['Ягоды','100 г'],['Мёд','1 ч. л.'],['Орехи','10 г'],['Мята','по желанию']],
   steps:['Творог выложи в миску, разомни вилкой с ложкой воды — станет кремовым.',
@@ -363,7 +363,7 @@ const RECIPES = [
 {
   id:'sweet-oat', name:'Овсянка с ягодами и орехами', img:['sweet-oat'],
   kcal:400, p:16, f:12, c:58, time:8, price:1,
-  meal:['breakfast'], k:['oats','berries','banana'], t:[], goal:['keep','cut','gain'],
+  meal:['breakfast'], k:['oats','berries','banana','nuts'], t:[], goal:['keep','cut','gain'],
   short:'Быстрый завтрак, который держит до обеда.',
   ing:[['Овсяные хлопья','60 г'],['Молоко или вода','250 мл'],['Ягоды','100 г'],
        ['Грецкий орех','10 г'],['Корица','щепотка'],['Соль','щепотка']],
@@ -514,7 +514,7 @@ const RECIPES = [
 {
   id:'parfait', name:'Йогурт-парфе с гранолой', img:['parfait'],
   kcal:350, p:26, f:10, c:38, time:5, price:1,
-  meal:['snack','breakfast'], k:['yogurt','berries','oats'], t:['dairy','gluten'], goal:['keep','gain','cut'],
+  meal:['snack','breakfast'], k:['yogurt','berries','oats','nuts'], t:['dairy','gluten'], goal:['keep','gain','cut'],
   short:'Собирается в стакан за 3 минуты.',
   ing:[['Греческий йогурт 2%','200 г'],['Гранола','30 г'],['Ягоды','100 г'],['Мёд','1 ч. л.']],
   steps:['В стакан слоями: йогурт, ягоды, гранола.',
