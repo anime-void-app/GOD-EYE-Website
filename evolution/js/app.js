@@ -190,26 +190,38 @@ function recipeCard(r) {
   const mealT = targets().kcal / Math.max(3, S.meals);
   const pf = clamp(Math.round((mealT / m.kcal) * 10) / 10, 0.5, 2.2);
   const fav = S.favs.includes(r.id);
-  const alt = r.light ? `<i>${S.lite ? '/' + r.kcal : '/' + r.light.kcal}</i>` : '';
-  return `<article class="rec">
+  const alt = r.light ? `<i>/${S.lite ? r.kcal : r.light.kcal}</i>` : '';
+  const badges = [];
+  if (r.goal.includes(S.goal)) badges.push('<span class="rtag goal">под цель</span>');
+  if (r.time <= 15) badges.push('<span class="rtag">⚡ ' + r.time + ' мин</span>');
+  if (liked.length) badges.push('<span class="rtag">❤ вкус</span>');
+  return `<article class="rec" data-rec="${r.id}">
     <div class="rec-img">
       <img src="${TH(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async" width="380" height="285">
-      <div class="rec-tags">
-        <span class="rtag goal">${r.goal.includes(S.goal) ? 'под цель' : MEALS[r.meal[0]]}</span>
-        ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
-        ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
-        ${(r.equip && r.equip.length) ? `<span class="rtag det">${r.steps.length} шаг. · полный разбор</span>` : ''}
-      </div>
-      <span class="rec-kcal" title="${r.light ? `Обычный ${r.kcal} ккал · полегче ${r.light.kcal} ккал` : ''}">${m.kcal}${alt} ккал${pf !== 1 ? ` ·×${pf}` : ''}</span>
+      <div class="rec-tags">${badges.slice(0, 2).join('')}</div>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${r.id}" aria-label="В избранное">${fav ? '♥' : '♡'}</button>
     </div>
     <div class="rec-body">
-      <h4>${r.name}</h4>
-      <div class="rec-meta"><span>⏱ ${r.time} мин</span><span>${'₽'.repeat(r.price)}</span><span>${MEALS[r.meal[0]]}</span></div>
-      <div class="rec-macros"><span class="p">Б ${Math.round(m.p * pf)}</span><span>Ж ${Math.round(m.f * pf)}</span><span>У ${Math.round(m.c * pf)}</span></div>
+      <div class="rec-top">
+        <h4 title="${r.name}">${r.name}</h4>
+        <span class="rec-kcal">${m.kcal}${alt}<em>ккал</em></span>
+      </div>
+      <div class="rec-meta">
+        <span>⏱ ${r.time} мин</span>
+        <span>·</span>
+        <span>${'₽'.repeat(r.price)}</span>
+        <span>·</span>
+        <span>${MEALS[r.meal[0]]}</span>
+        ${pf !== 1 ? `<span class="rec-pf">×${pf} порция</span>` : ''}
+      </div>
+      <div class="rec-bars">
+        <span class="p">Б ${Math.round(m.p * pf)}</span>
+        <span>Ж ${Math.round(m.f * pf)}</span>
+        <span>У ${Math.round(m.c * pf)}</span>
+      </div>
       <div class="rec-actions">
-        <button class="btn-sm primary" data-open="${r.id}">Смотреть фото</button>
-        <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}">${added ? '✓ В плане' : '+ В меню'}</button>
+        <button class="btn-sm primary" data-open="${r.id}">Рецепт</button>
+        <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}" aria-label="В меню">${added ? '✓ В плане' : '+ В меню'}</button>
       </div>
     </div>
   </article>`;
