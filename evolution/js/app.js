@@ -9,10 +9,10 @@ let S = {
   likes: ['chicken', 'rice', 'eggs', 'veg', 'cottage'],
   avoid: [], taboo: [], budget: 2, maxTime: 40, meals: 3,
   mealFilter: 'all', fitOnly: false, sort: 'fit', shown: 12,
-  q: '', favOnly: false, favs: [], pal: 'ember',
+  q: '', favOnly: false, favs: [], pal: 'midnight', tab: 'food', sub: 'calc',
   week: null, day: 0,
   look: { sleep: 7, water: 2, skin: 1, hair: 0, teeth: 1, spf: 0, posture: 1, clothes: 1 },
-  level: 'gym', days: 3, tab: 0,
+  level: 'gym', days: 3, wtab: 0,
   habits: {}, lastDay: null, xp: 0, streak: 0
 };
 
@@ -45,9 +45,9 @@ function toast(msg) {
 }
 
 /* ---------------- THEME ---------------- */
-const PALS = { ember:'#0a0806', mint:'#04100d', violet:'#07061a', ruby:'#0d0406', ice:'#05090f', sand:'#f7f3ec' };
+const PALS = { midnight:'#060a12', violet:'#08061a', ice:'#04080f', rose:'#0b0409', graphite:'#0a0a0c', paper:'#f6f7fb' };
 function setPal(p) {
-  if (!PALS[p]) p = 'ember';
+  if (!PALS[p]) p = 'midnight';
   S.pal = p;
   document.documentElement.dataset.pal = p;
   const meta = document.querySelector('meta[name=theme-color]');
@@ -493,9 +493,9 @@ function renderTraining() {
   $$('#levelChips .chip').forEach(c => c.classList.toggle('on', c.dataset.lvl === S.level));
   $$('#daysChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.days === S.days));
   $('#dayTabs').innerHTML = prog.map((d, i) =>
-    `<button class="day ${i === S.tab ? 'on' : ''}" data-tab="${i}">${d.d.split('·')[0].trim()}</button>`
+    `<button class="day ${i === S.wtab ? 'on' : ''}" data-wtab="${i}">${d.d.split('·')[0].trim()}</button>`
   ).join('');
-  const cur = prog[Math.min(S.tab, prog.length - 1)];
+  const cur = prog[Math.min(S.wtab, prog.length - 1)];
   $('#dayTitle').textContent = cur.d;
   $('#exList').innerHTML = cur.ex.map(([n, rp], i) =>
     `<div class="ex"><span class="n">${i + 1}</span><span class="nm">${n}</span><span class="rp">${rp}</span></div>`
@@ -651,20 +651,38 @@ function renderTracker() {
   $('#todayVal').textContent = done;
 }
 
-/* ---------------- NAV ---------------- */
+/* ---------------- VIEWS & TABS ---------------- */
+const TABS = ['food', 'looks', 'body', 'sleep', 'brain', 'track'];
+
+function setTab(t) {
+  if (!TABS.includes(t)) t = 'food';
+  S.tab = t;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
+  $$('#tnav button, #bnav a').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  save();
+}
+
+function setSub(s) {
+  if (!['calc', 'week', 'all'].includes(s)) s = 'calc';
+  S.sub = s;
+  $$('#foodSub button').forEach(b => b.classList.toggle('on', b.dataset.sub === s));
+  $$('.subpanel').forEach(p => p.classList.toggle('on', p.id === 's-' + s));
+  if (s === 'week') renderMenu();
+  if (s === 'all') renderRecipes();
+  save();
+}
+
 function initNav() {
-  const secs = ['food', 'looks', 'body', 'sleep', 'brain', 'track'];
-  const spy = () => {
-    let cur = 'food';
-    secs.forEach(id => {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= 140) cur = id;
-    });
-    $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
-  };
-  window.addEventListener('scroll', spy, { passive: true });
-  spy();
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { rootMargin: '0px 0px -60px' });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]');
+    if (t) { e.preventDefault(); setTab(t.dataset.tab); return; }
+    const sb = e.target.closest('[data-sub]');
+    if (sb) { e.preventDefault(); setSub(sb.dataset.sub); return; }
+    const sj = e.target.closest('[data-subjump]');
+    if (sj) { e.preventDefault(); setTab('food'); setSub(sj.dataset.subjump); return; }
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { rootMargin: '0px 0px -40px' });
   $$('.reveal').forEach(el => io.observe(el));
 }
 
@@ -706,7 +724,7 @@ function boot() {
   const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
   document.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-tab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p]');
+    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p]');
     if (!t) return;
     const d = t.dataset;
     if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
@@ -752,9 +770,9 @@ function boot() {
       if (done === HABITS.length) { S.streak += 1; S.xp += 40; toast('День закрыт! Стрик: ' + S.streak); }
       save(); renderTracker();
     }
-    if (d.lvl) { S.level = d.lvl; S.tab = 0; save(); renderTraining(); }
-    if (d.days) { S.days = +d.days; S.tab = 0; save(); renderTraining(); }
-    if (d.tab) { S.tab = +d.tab; save(); renderTraining(); }
+    if (d.lvl) { S.level = d.lvl; S.wtab = 0; save(); renderTraining(); }
+    if (d.days) { S.days = +d.days; S.wtab = 0; save(); renderTraining(); }
+    if (d.wtab) { S.wtab = +d.wtab; save(); renderTraining(); }
     if (d.look) {
       const k = d.look;
       if (k === 'sleep') { S.look.sleep = S.look.sleep >= 9 ? 5 : S.look.sleep + 1; }
@@ -768,7 +786,6 @@ function boot() {
     }
   });
 
-  $('#calcBtn').onclick = () => { calcFood(); toast('Пересчитано под тебя'); $('#kcal').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('#favOnly').onclick = () => {
     S.favOnly = !S.favOnly;
     $('#favOnly').classList.toggle('on', S.favOnly);
@@ -808,6 +825,8 @@ function boot() {
   renderFood();
   if (!S.week) buildMenu(7);
   initNav();
+  setTab(S.tab || 'food');
+  setSub(S.sub || 'calc');
 }
 
 document.addEventListener('DOMContentLoaded', boot);
