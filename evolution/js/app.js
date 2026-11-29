@@ -8,7 +8,7 @@ let S = {
   sex: 'm', age: 24, h: 178, w: 76, act: 1.55, goal: 'keep',
   likes: ['chicken', 'rice', 'eggs', 'veg', 'cottage'],
   avoid: [], taboo: [], budget: 2, maxTime: 40, meals: 3,
-  mealFilter: 'all', fitOnly: false,
+  mealFilter: 'all', fitOnly: false, sort: 'fit', shown: 12,
   plan: null,
   look: { sleep: 7, water: 2, skin: 1, hair: 0, teeth: 1, spf: 0, posture: 1, clothes: 1 },
   level: 'gym', days: 3, tab: 0,
@@ -121,19 +121,25 @@ function filteredRecipes() {
     !r.t.some(t => S.taboo.includes(t)) && !r.k.some(k => S.avoid.includes(k))
   );
   if (S.fitOnly) {
-    list = list.filter(r =>
-      r.time <= S.maxTime &&
-      r.price <= S.budget &&
-      r.goal.includes(S.goal)
-    );
+    list = list.filter(r => r.time <= S.maxTime && r.price <= S.budget && r.goal.includes(S.goal));
   }
   if (S.mealFilter !== 'all') list = list.filter(r => r.meal.includes(S.mealFilter));
-  return list.slice().sort((a, b) => recipeScore(b) - recipeScore(a));
+  const cmp = {
+    fit: (a, b) => recipeScore(b) - recipeScore(a),
+    fast: (a, b) => a.time - b.time || recipeScore(b) - recipeScore(a),
+    kcalAsc: (a, b) => a.kcal - b.kcal,
+    kcalDesc: (a, b) => b.kcal - a.kcal,
+    prot: (a, b) => b.p - a.p,
+    cheap: (a, b) => a.price - b.price || a.kcal - b.kcal
+  }[S.sort] || ((a, b) => recipeScore(b) - recipeScore(a));
+  return list.slice().sort(cmp);
 }
 
 function recipeCard(r) {
   const liked = r.k.filter(k => S.likes.includes(k)).slice(0, 2);
   const added = S.plan && S.plan.items.some(i => i.id === r.id);
+  const mealT = targets().kcal / Math.max(3, S.meals);
+  const pf = clamp(Math.round((mealT / r.kcal) * 10) / 10, 0.5, 2.2);
   return `<article class="rec">
     <div class="rec-img">
       <img src="${A(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async">
@@ -142,12 +148,12 @@ function recipeCard(r) {
         ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
         ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
       </div>
-      <span class="rec-kcal">${r.kcal} ккал</span>
+      <span class="rec-kcal">${r.kcal} ккал${pf !== 1 ? ` · ×${pf}` : ''}</span>
     </div>
     <div class="rec-body">
       <h4>${r.name}</h4>
       <div class="rec-meta"><span>⏱ ${r.time} мин</span><span>${'₽'.repeat(r.price)}</span><span>${MEALS[r.meal[0]]}</span></div>
-      <div class="rec-macros"><span class="p">Б ${r.p}</span><span>Ж ${r.f}</span><span>У ${r.c}</span></div>
+      <div class="rec-macros"><span class="p">Б ${Math.round(r.p * pf)}</span><span>Ж ${Math.round(r.f * pf)}</span><span>У ${Math.round(r.c * pf)}</span></div>
       <div class="rec-actions">
         <button class="btn-sm primary" data-open="${r.id}">Смотреть фото</button>
         <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}">${added ? '✓ В плане' : '+ В меню'}</button>
@@ -156,13 +162,18 @@ function recipeCard(r) {
   </article>`;
 }
 
-function renderRecipes() {
+function renderRecipes(reset) {
   const list = filteredRecipes();
+  if (reset) S.shown = 12;
   $('#recipeCount').textContent = `${list.length} из ${RECIPES.length} рецептов`;
-  const shown = S.fitOnly ? list : list.slice(0, 45);
+  const shown = list.slice(0, S.shown);
   $('#recipes').innerHTML = shown.length
     ? shown.map(recipeCard).join('')
-    : `<div class="empty" style="grid-column:1/-1">Под такие фильтры ничего не нашлось. Убирай табу или время готовки.</div>`;
+    : `<div class="empty" style="grid-column:1/-1">Под такие фильтры ничего не нашлось. Убери табу или увеличь время готовки.</div>`;
+  const left = list.length - shown.length;
+  $('#recipeMore').innerHTML = left > 0
+    ? `<button class="btn ghost" id="moreBtn" style="margin-top:14px">Показать ещё ${Math.min(24, left)} из ${left} →</button>`
+    : (list.length > 12 ? `<p style="text-align:center;color:var(--dim);font-size:12.5px;margin-top:14px">Это все ${list.length} блюд под фильтры</p>` : '');
 }
 
 /* ---------------- RECIPE MODAL ---------------- */
@@ -212,7 +223,9 @@ function buildMenu(count = S.meals) {
   const used = new Set();
   const items = [];
   const t = targets();
-  slots.forEach((slot, i) => {
+  const slotTarget = t.kcal / slots.length;
+  const slotProt = t.prot / slots.length;
+  slots.forEach(slot => {
     let pool = RECIPES.filter(r =>
       r.meal.includes(slot) &&
       !r.t.some(x => S.taboo.includes(x)) &&
@@ -221,9 +234,17 @@ function buildMenu(count = S.meals) {
     );
     if (!pool.length) pool = RECIPES.filter(r => r.meal.includes(slot) && !used.has(r.id));
     if (!pool.length) pool = RECIPES.filter(r => !used.has(r.id));
-    pool.sort((a, b) => recipeScore(b) - recipeScore(a));
-    const pick = pool[Math.min(pool.length - 1, Math.floor(Math.random() * Math.min(3, pool.length)))];
-    if (pick) { used.add(pick.id); items.push({ id: pick.id, slot }); }
+    if (!pool.length) return;
+    // ближайшие по калориям к цели приёма, среди них — лучшие по вкусу
+    const ranked = pool
+      .map(r => ({ r, score: recipeScore(r) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .sort((a, b) => Math.abs(a.r.kcal - slotTarget) - Math.abs(b.r.kcal - slotTarget));
+    const shortlist = ranked.slice(0, 3);
+    const pick = shortlist[Math.floor(Math.random() * shortlist.length)].r;
+    used.add(pick.id);
+    items.push({ id: pick.id, slot });
   });
   S.plan = { items, count, kcal: t.kcal, prot: t.prot };
   renderMenu();
@@ -233,28 +254,32 @@ function buildMenu(count = S.meals) {
 function renderMenu() {
   if (!S.plan) { $('#menuPlan').innerHTML = '<div class="empty">Нажми «Собрать меню» — подберу блюда под твои калории и вкусы.</div>'; return; }
   const t = targets();
+  const raw = S.plan.items.map(it => RECIPES.find(x => x.id === it.id)).filter(Boolean);
+  const sumRaw = raw.reduce((a, r) => a + r.kcal, 0) || 1;
+  const f = Math.min(2.5, Math.max(0.6, Math.round((t.kcal / sumRaw) * 20) / 20));
   let sumK = 0, sumP = 0;
   const rows = S.plan.items.map((it, i) => {
     const r = RECIPES.find(x => x.id === it.id);
     if (!r) return '';
-    sumK += r.kcal; sumP += r.p;
+    const k = Math.round(r.kcal * f / 10) * 10;
+    const pr = Math.round(r.p * f);
+    sumK += k; sumP += pr;
     return `<div class="mrow">
       <img src="${A(r.img[0])}" alt="" loading="lazy">
-      <div class="mt"><b>${r.name}</b><span>${MEALS[it.slot]} · ${r.p} г белка</span></div>
-      <span class="mk">${r.kcal}</span>
+      <div class="mt"><b>${r.name}</b><span>${MEALS[it.slot]} · ${pr} г белка · ×${f}</span></div>
+      <span class="mk">${k}</span>
       <button class="mx" data-open="${r.id}" aria-label="Открыть">↗</button>
       <button class="mx" data-rm="${i}" aria-label="Убрать">✕</button>
     </div>`;
   }).join('');
-  const dk = t.kcal - sumK, dp = t.prot - sumP;
-  const verdict = Math.abs(dk) <= 120 && dp <= 40
-    ? `Попадание: ${dk >= 0 ? 'остаток' : 'перебор'} ${Math.abs(dk)} ккал`
-    : dk > 0 ? `Недобор ${dk} ккал — добавь перекус или порцию больше`
-      : `Перебор ${Math.abs(dk)} ккал — убери один перекус`;
+  const dk = t.kcal - sumK;
+  const verdict = Math.abs(dk) <= 60 ? 'Точное попадание в норму'
+    : dk > 0 ? `Недобор ${dk} ккал — добавь перекус`
+      : `Перебор ${Math.abs(dk)} ккал — убери перекус или уменьши ×`;
   $('#menuPlan').innerHTML = `<div class="menu-day">${rows}</div>
     <div class="total-line"><span>Итого в меню</span><span><b>${sumK}</b> из ${t.kcal} ккал</span></div>
     <div class="total-line" style="border:0;padding-top:6px"><span>Белок</span><span><b>${sumP}</b> из ${t.prot} г</span></div>
-    <div class="note" style="margin-top:8px"><b>${verdict}.</b></div>`;
+    <div class="note" style="margin-top:8px"><b>${verdict}.</b> Умножай вес продуктов на ×${f} — это твоя порция, а не «средняя» из рецепта.</div>`;
   renderShopping();
 }
 
@@ -622,18 +647,18 @@ function boot() {
     const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-tab],[data-look],[data-add-modal],[data-swap],[data-close]');
     if (!t) return;
     const d = t.dataset;
-    if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(); }
-    if (d.avoid) { toggleIn(S.avoid, d.avoid); t.classList.toggle('on'); save(); renderRecipes(); }
-    if (d.taboo) { toggleIn(S.taboo, d.taboo); t.classList.toggle('on'); save(); renderRecipes(); }
+    if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
+    if (d.avoid) { toggleIn(S.avoid, d.avoid); t.classList.toggle('on'); save(); renderRecipes(true); }
+    if (d.taboo) { toggleIn(S.taboo, d.taboo); t.classList.toggle('on'); save(); renderRecipes(true); }
     if (d.goal) {
       S.goal = d.goal; save();
       $$('#goalChips .chip').forEach(c => c.classList.toggle('on', c.dataset.goal === S.goal));
       renderFood();
     }
-    if (d.budget) { S.budget = +d.budget; save(); $$('#budgetChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.budget === S.budget)); renderRecipes(); }
-    if (d.time) { S.maxTime = +d.time; save(); $$('#timeChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.time === S.maxTime)); renderRecipes(); }
+    if (d.budget) { S.budget = +d.budget; save(); $$('#budgetChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.budget === S.budget)); renderRecipes(true); }
+    if (d.time) { S.maxTime = +d.time; save(); $$('#timeChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.time === S.maxTime)); renderRecipes(true); }
     if (d.meals) { S.meals = +d.meals; save(); $$('#mealChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.meals === S.meals)); renderFood(); }
-    if (d.meal) { S.mealFilter = d.meal; save(); $$('#mealFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.meal === S.mealFilter)); renderRecipes(); }
+    if (d.meal) { S.mealFilter = d.meal; save(); $$('#mealFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.meal === S.mealFilter)); renderRecipes(true); }
     if (d.open) openRecipe(d.open);
     if (d.add) {
       if (!S.plan) buildMenu();
@@ -675,8 +700,12 @@ function boot() {
     S.fitOnly = !S.fitOnly;
     $('#fitOnly').classList.toggle('on', S.fitOnly);
     $('#fitOnly').classList.toggle('cool', S.fitOnly);
-    save(); renderRecipes();
+    save(); renderRecipes(true);
   };
+  document.body.addEventListener('click', e => {
+    if (e.target.closest('#moreBtn')) { S.shown += 24; renderRecipes(); }
+  });
+  $('#sortSel').onchange = e => { S.sort = e.target.value; save(); renderRecipes(true); };
   $('#menuBuild').onclick = () => { buildMenu(); toast('Меню на день готово'); };
   $('#menuShuffle').onclick = () => { buildMenu(); toast('Перемешал'); };
   $('#modalClose').onclick = closeRecipe;
@@ -696,6 +725,8 @@ function boot() {
   initMem(); initMath();
   renderTraining();
   renderTracker();
+  $('#sortSel').value = S.sort;
+  S.shown = 12;
   renderFood();
   if (!S.plan) buildMenu();
   initNav();

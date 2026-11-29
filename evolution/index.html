@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
 <meta name="theme-color" content="#08090c">
 <title>APEX · еда, тело, внешность — твоя система</title>
-<meta name="description" content="Персональный расчёт калорий и БЖУ, 24 рецепта с фото, меню на день, список покупок, оценка внешности по фото, тренировки, сон и трекер привычек.">
+<meta name="description" content="Персональный расчёт калорий и БЖУ, 44 рецепта с фото, меню на день, список покупок, оценка внешности по фото, тренировки, сон и трекер привычек.">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%23ff7a2f'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%230b0b0f'/%3E%3C/svg%3E">
 <meta property="og:title" content="APEX · еда, тело, внешность">
-<meta property="og:description" content="Расчёт калорий и БЖУ, 24 рецепта с фото, меню на день и оценка внешности по фото.">
+<meta property="og:description" content="Расчёт калорий и БЖУ, 44 рецепта с фото, меню на день и оценка внешности по фото.">
 <meta property="og:type" content="website">
 <link rel="preload" as="image" href="assets/food/chicken-rice.jpg">
 </head>
@@ -36,7 +36,7 @@
     <h1>Твоё тело<br>считается <em>здесь</em>.</h1>
     <p class="sub">Введи вес, рост, возраст и цель — получи калории, БЖУ, меню с фото и рецептами, план на день и разбор внешности. Никаких «пейте больше воды» — только цифры и действия.</p>
     <div class="hero-stats">
-      <div class="hstat"><b>24</b><span>рецепта с фото</span></div>
+      <div class="hstat"><b>44</b><span>рецепта с фото</span></div>
       <div class="hstat"><b>6</b><span>сфер жизни</span></div>
       <div class="hstat"><b>0</b><span>лишних слов</span></div>
     </div>
@@ -186,7 +186,7 @@
     <div class="card flat reveal" style="padding:0;background:none;border:0;box-shadow:none">
       <div class="card-t" style="padding:0 2px">
         <h3>4 · Рецепты с фото</h3>
-        <span class="hint" id="recipeCount">24 рецепта</span>
+        <span class="hint" id="recipeCount">44 рецепта</span>
       </div>
       <div class="filters" id="mealFilter">
         <button class="chip on" data-meal="all">Все</button>
@@ -196,7 +196,19 @@
         <button class="chip" data-meal="snack">Перекус</button>
         <button class="chip cool" id="fitOnly" style="margin-left:auto">⚙ Под меня</button>
       </div>
+      <div class="recipe-sort">
+        <label for="sortSel">Сортировка</label>
+        <select id="sortSel" class="input">
+          <option value="fit">Под меня</option>
+          <option value="fast">Сначала быстрые</option>
+          <option value="kcalAsc">Меньше калорий</option>
+          <option value="kcalDesc">Больше калорий</option>
+          <option value="prot">Больше белка</option>
+          <option value="cheap">Дешевле</option>
+        </select>
+      </div>
       <div class="recipes" id="recipes"></div>
+      <div id="recipeMore"></div>
     </div>
   </section>
 
