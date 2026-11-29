@@ -552,87 +552,111 @@ function createPresetCase(kind) {
   }
 }
 
-/* ─────────── Стили Штаба Детектива v4.0 ─────────── */
+/* ─────────── Стили Штаба Детектива v5.0 (Mobile-First Obsidian Luxe) ─────────── */
 function injectStyles() {
   if ($('#ge-cstudio-css')) return;
   const st = document.createElement('style');
   st.id = 'ge-cstudio-css';
   st.textContent = `
-.cs-hub-banner{display:grid;gap:14px;padding:18px 20px;margin-bottom:16px;background:linear-gradient(135deg,rgba(139,0,0,.2),rgba(8,8,12,.97) 60%);border:1px solid rgba(226,35,46,.44);box-shadow:0 18px 46px rgba(0,0,0,.62);position:relative}
-.cs-hub-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.cs-hub-kicker{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.24em;color:#e2232e;text-transform:uppercase;margin-bottom:6px}
-.cs-hub-title{font:600 19px/1.25 'Cinzel',Georgia,serif;color:#fff;letter-spacing:.06em}
-.cs-hub-desc{font-size:12.5px;line-height:1.58;color:#b8b8c2;max-width:820px;margin-top:4px}
-.cs-tpl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
-.cs-tpl-card{display:flex;flex-direction:column;gap:5px;padding:13px 14px;text-align:left;background:rgba(8,8,12,.94);border:1px solid rgba(205,205,218,.22);color:#e5e5eb;cursor:pointer;transition:border-color .2s,transform .18s,background .2s,box-shadow .2s}
+.cs-hub-banner{display:grid;gap:14px;padding:18px 20px;margin-bottom:18px;border-radius:16px;background:linear-gradient(135deg,rgba(139,0,0,.22),rgba(10,10,14,.96) 62%);border:1px solid rgba(226,35,46,.42);box-shadow:0 18px 46px rgba(0,0,0,.55);position:relative}
+.cs-hub-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cs-hub-kicker{font:600 10px/1.2 'JetBrains Mono',monospace;letter-spacing:.18em;color:#e2232e;text-transform:uppercase;margin-bottom:6px}
+.cs-hub-title{font:600 19px/1.25 'Cinzel',Georgia,serif;color:#fff;letter-spacing:.05em}
+.cs-hub-desc{font-size:13px;line-height:1.58;color:#b8b8c2;max-width:780px;margin-top:5px}
+.cs-tpl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.cs-tpl-card{display:flex;flex-direction:column;gap:5px;padding:14px 15px;border-radius:13px;text-align:left;background:rgba(12,12,17,.94);border:1px solid rgba(255,255,255,.12);color:#e5e5eb;cursor:pointer;transition:border-color .2s,transform .18s,background .2s,box-shadow .2s}
 .cs-tpl-card:hover{border-color:#e2232e;background:rgba(179,18,27,.16);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.cs-tpl-card.demo{border-color:rgba(226,35,46,.58);background:linear-gradient(180deg,rgba(179,18,27,.22),rgba(10,10,14,.95))}
-.cs-tpl-card small{font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#e2232e;text-transform:uppercase}
-.cs-tpl-card b{font:600 13.5px/1.3 'IBM Plex Sans',sans-serif;color:#fff}
-.cs-tpl-card span{font-size:11.5px;line-height:1.45;color:#9d9da8}
+.cs-tpl-card.demo{border-color:rgba(226,35,46,.52);background:linear-gradient(180deg,rgba(179,18,27,.22),rgba(11,11,15,.95))}
+.cs-tpl-card small{font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#e2232e;text-transform:uppercase}
+.cs-tpl-card b{font:600 14px/1.3 'IBM Plex Sans',sans-serif;color:#fff}
+.cs-tpl-card span{font-size:12px;line-height:1.45;color:#9d9da8}
 
-.cstudio{position:fixed;inset:0;z-index:99500;display:none;flex-direction:column;background:#050508;color:#f3f3f5;font-family:'IBM Plex Sans',sans-serif;background-image:radial-gradient(rgba(205,205,218,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(226,35,46,.045) 1px,transparent 1px),linear-gradient(0deg,rgba(226,35,46,.045) 1px,transparent 1px);background-size:24px 24px,120px 120px,120px 120px}
+.cstudio{position:fixed;inset:0;z-index:99500;display:none;flex-direction:column;background:#060609;color:#f3f3f5;font-family:'IBM Plex Sans',sans-serif;-webkit-tap-highlight-color:transparent}
 .cstudio.open{display:flex}
-.cs-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px;background:rgba(7,7,10,.97);border-bottom:1px solid rgba(226,35,46,.38);flex-wrap:wrap}
-.cs-head-l{display:flex;align-items:center;gap:12px;min-width:0}
-.cs-stamp{padding:4px 9px;border:1px solid #e2232e;background:rgba(226,35,46,.18);color:#ff8a90;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.cstudio *{box-sizing:border-box}
+.cs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:rgba(9,9,13,.96);border-bottom:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);flex-shrink:0}
+.cs-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.cs-back{height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f3f3f5;font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.cs-back:hover{border-color:#e2232e;background:rgba(179,18,27,.22);color:#fff}
+.cs-stamp{padding:4px 9px;border-radius:7px;border:1px solid #e2232e;background:rgba(226,35,46,.18);color:#ff8a90;font:700 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
 .cs-stamp.solved{border-color:#f3f3f5;background:rgba(255,255,255,.16);color:#fff}
-.cs-h-title{font:600 16px/1.2 'IBM Plex Sans',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
-.cs-h-sub{font:500 10.5px/1.2 'JetBrains Mono',monospace;color:#8b8b96;margin-top:3px}
-.cs-tabs{display:flex;gap:3px;padding:0 16px;background:rgba(9,9,13,.96);border-bottom:1px solid rgba(205,205,218,.15);overflow-x:auto}
-.cs-tabs button{padding:11px 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:#9d9da8;font:500 12px/1 'IBM Plex Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:color .18s,border-color .18s}
-.cs-tabs button:hover{color:#fff}
-.cs-tabs button.on{color:#fff;border-bottom-color:#e2232e;background:linear-gradient(0deg,rgba(226,35,46,.15),transparent)}
-.cs-body{flex:1;overflow:auto;padding:18px;display:grid;gap:16px;align-content:start}
-.cs-grid2{display:grid;grid-template-columns:1.18fr .82fr;gap:16px}
-@media(max-width:980px){.cs-grid2{grid-template-columns:1fr}.cs-h-title{max-width:82vw}}
-.cs-card{background:rgba(9,9,13,.94);border:1px solid rgba(205,205,218,.18);padding:14px 16px}
-.cs-card h4{margin:0 0 10px;font:600 11px/1.2 'JetBrains Mono',monospace;letter-spacing:.18em;color:#e2232e;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cs-h-title{font:600 15.5px/1.25 'IBM Plex Sans',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-h-sub{font:400 11.5px/1.2 'IBM Plex Sans',sans-serif;color:#92929e;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-head-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
 
-.cs-board-wrap{position:relative;height:clamp(460px,66vh,740px);background:#060609;border:1px solid rgba(205,205,218,.24);overflow:hidden;background-image:radial-gradient(rgba(205,205,218,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(226,35,46,.07) 1px,transparent 1px),linear-gradient(0deg,rgba(226,35,46,.07) 1px,transparent 1px);background-size:24px 24px,120px 120px,120px 120px}
+.cs-tabs{display:flex;gap:6px;padding:8px 14px;background:rgba(10,10,14,.96);border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-shrink:0}
+.cs-tabs::-webkit-scrollbar{display:none}
+.cs-tabs button{height:38px;padding:0 13px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.03);color:#b0b0bc;font:500 12.5px/1 'IBM Plex Sans',sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .16s}
+.cs-tabs button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.cs-tabs button.on{color:#fff;border-color:rgba(226,35,46,.65);background:rgba(179,18,27,.3)}
+
+.cs-body{flex:1;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;-webkit-overflow-scrolling:touch}
+.cs-grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.cs-card{background:rgba(12,12,17,.94);border:1px solid rgba(255,255,255,.11);border-radius:15px;padding:16px}
+.cs-card h4{margin:0 0 12px;font:600 12px/1.3 'IBM Plex Sans',sans-serif;letter-spacing:.04em;color:#ff7b82;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Удобная доска улик с прокруткой одним пальцем на телефоне */
+.cs-board-shell{display:flex;flex-direction:column;gap:8px}
+.cs-board-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cs-board-wrap{position:relative;height:clamp(420px,60vh,700px);border-radius:15px;background:#07070b;border:1px solid rgba(255,255,255,.13);overflow:auto;-webkit-overflow-scrolling:touch}
+.cs-board-stage{position:relative;min-width:940px;min-height:600px;width:100%;height:100%;background-image:radial-gradient(rgba(205,205,218,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(226,35,46,.05) 1px,transparent 1px),linear-gradient(0deg,rgba(226,35,46,.05) 1px,transparent 1px);background-size:24px 24px,120px 120px,120px 120px}
+.cs-board-stage.fit-mobile{min-width:100%;min-height:540px}
 .cs-board-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .cs-board-svg .th-hit{pointer-events:all;cursor:pointer}
-.cs-pin{position:absolute;z-index:2;width:202px;padding:9px 11px;background:rgba(13,13,18,.96);border:1px solid rgba(205,205,218,.28);box-shadow:0 12px 28px rgba(0,0,0,.78);cursor:grab;user-select:none}
+.cs-pin{position:absolute;z-index:2;width:204px;padding:10px 12px;border-radius:12px;background:rgba(15,15,21,.97);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(0,0,0,.78);cursor:grab;user-select:none;touch-action:none}
 .cs-pin:active{cursor:grabbing}
-.cs-pin::before{content:'';position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#e2232e;box-shadow:0 0 10px #e2232e}
-.cs-pin.core{border-color:#e2232e;background:linear-gradient(180deg,rgba(139,0,0,.3),rgba(12,12,16,.97))}
+.cs-pin::before{content:'';position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#e2232e;box-shadow:0 0 10px #e2232e}
+.cs-pin.core{border-color:#e2232e;background:linear-gradient(180deg,rgba(139,0,0,.32),rgba(13,13,18,.98))}
 .cs-pin.suspect{border-left:3px solid #e2232e}
 .cs-pin.evidence{border-left:3px solid #f3f3f5}
 .cs-pin.witness{border-left:3px solid #9d9da8}
 .cs-pin.linking{outline:2px dashed #ff4b55;outline-offset:2px}
-.cs-pin small{display:block;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#e2232e;text-transform:uppercase;margin-bottom:4px}
-.cs-pin b{display:block;font:600 12.5px/1.3 'IBM Plex Sans',sans-serif;color:#fff;word-break:break-word}
-.cs-pin span{display:block;font-size:11px;color:#9d9da8;margin-top:3px;line-height:1.35}
-.cs-pin-acts{display:flex;gap:4px;margin-top:7px}
-.cs-pin-acts button{padding:2px 6px;font:500 9.5px/1.2 'JetBrains Mono',monospace;background:#14141b;border:1px solid rgba(205,205,218,.2);color:#cacad2;cursor:pointer}
+.cs-pin small{display:block;font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;color:#ff8a90;text-transform:uppercase;margin-bottom:4px}
+.cs-pin b{display:block;font:600 13px/1.3 'IBM Plex Sans',sans-serif;color:#fff;word-break:break-word}
+.cs-pin span{display:block;font-size:11.5px;color:#9d9da8;margin-top:3px;line-height:1.35}
+.cs-pin-acts{display:flex;gap:5px;margin-top:8px}
+.cs-pin-acts button{height:28px;padding:0 8px;border-radius:7px;font:500 11px/1 'IBM Plex Sans',sans-serif;background:#191922;border:1px solid rgba(255,255,255,.14);color:#d6d6de;cursor:pointer}
 .cs-pin-acts button:hover{border-color:#e2232e;color:#fff}
-.cs-board-bar{position:absolute;z-index:4;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
-.cs-board-bar>*{pointer-events:auto}
 
-.cs-sus-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
-.cs-sus{background:rgba(12,12,17,.96);border:1px solid rgba(205,205,218,.2);padding:13px;display:grid;gap:8px;position:relative}
-.cs-sus.prime{border-color:#e2232e;box-shadow:0 0 24px rgba(226,35,46,.2)}
-.cs-meter{height:6px;background:#17171f;overflow:hidden;border:1px solid rgba(205,205,218,.14)}
-.cs-meter>i{display:block;height:100%;background:linear-gradient(90deg,#7a0c13,#e2232e)}
+.cs-sus-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.cs-sus{background:rgba(13,13,19,.96);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:14px;display:grid;gap:9px;position:relative}
+.cs-sus.prime{border-color:#e2232e;box-shadow:0 0 24px rgba(226,35,46,.18)}
+.cs-meter{height:7px;border-radius:99px;background:#191922;overflow:hidden;border:1px solid rgba(255,255,255,.09)}
+.cs-meter>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b0000,#e2232e)}
 .cs-mmo-pills{display:flex;gap:6px;flex-wrap:wrap}
-.cs-mmo-pills label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(205,205,218,.2);font:500 11px/1 'JetBrains Mono',monospace;color:#cacad2;cursor:pointer}
-.cs-mmo-pills input{accent-color:#e2232e}
-.cs-alibi-tag{display:inline-block;padding:3px 7px;font:600 10px/1 'JetBrains Mono',monospace;border:1px solid rgba(205,205,218,.25)}
+.cs-mmo-pills label{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.02);font:500 12px/1 'IBM Plex Sans',sans-serif;color:#d6d6de;cursor:pointer}
+.cs-mmo-pills input{accent-color:#e2232e;width:16px;height:16px}
+.cs-alibi-tag{display:inline-block;padding:4px 9px;border-radius:7px;font:600 10.5px/1 'IBM Plex Sans',sans-serif;border:1px solid rgba(255,255,255,.2)}
 .cs-alibi-tag.broken{border-color:#e2232e;background:rgba(226,35,46,.22);color:#ff8a90}
 .cs-alibi-tag.confirmed{border-color:rgba(243,243,245,.45);color:#fff;background:rgba(255,255,255,.08)}
 .cs-alibi-tag.shaky{border-color:rgba(226,35,46,.45);color:#e5e5eb}
 
-.cs-tl-row{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:start;padding:9px 11px;border-left:2px solid #cacad2;background:rgba(13,13,18,.92);margin-bottom:7px}
-.cs-tl-row.crime{border-left-color:#e2232e;background:rgba(139,0,0,.16)}
+.cs-tl-row{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:start;padding:11px 13px;border-radius:11px;border-left:3px solid #cacad2;background:rgba(15,15,21,.92);margin-bottom:8px}
+.cs-tl-row.crime{border-left-color:#e2232e;background:rgba(139,0,0,.18)}
 .cs-tl-row.witness{border-left-style:dashed;border-left-color:#9d9da8}
-.cs-gap-warn{padding:6px 10px;margin:2px 0 8px 18px;border:1px dashed rgba(226,35,46,.55);background:rgba(226,35,46,.12);color:#ff9ca1;font:500 11px/1.35 'JetBrains Mono',monospace}
+.cs-gap-warn{padding:9px 12px;margin:2px 0 9px;border-radius:10px;border:1px dashed rgba(226,35,46,.55);background:rgba(226,35,46,.12);color:#ff9ca1;font:500 12px/1.4 'IBM Plex Sans',sans-serif}
 
-.cs-scene-map{height:380px;width:100%;border:1px solid rgba(226,35,46,.38);background:#08080c;margin-top:8px}
-.cs-sm-pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#0a0a0e;border:2px solid #e2232e;color:#fff;font-size:13px;box-shadow:0 0 12px rgba(226,35,46,.7)}
-.cs-deduce-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-.cs-kpi-box{padding:12px 14px;background:#0c0c11;border:1px solid rgba(205,205,218,.16)}
-.cs-kpi-box b{display:block;font:600 24px/1.1 'Cinzel',serif;color:#fff;margin-top:4px}
-.cs-kpi-box span{font:600 9.5px/1.2 'JetBrains Mono',monospace;color:#8b8b96;letter-spacing:.14em;text-transform:uppercase}
+.cs-scene-map{height:380px;width:100%;border-radius:13px;border:1px solid rgba(226,35,46,.38);background:#08080c;margin-top:8px;overflow:hidden}
+.cs-sm-pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#0a0a0e;border:2px solid #e2232e;color:#fff;font-size:13px;box-shadow:0 0 12px rgba(226,35,46,.7)}
+.cs-deduce-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.cs-kpi-box{padding:13px 15px;border-radius:13px;background:#101016;border:1px solid rgba(255,255,255,.11)}
+.cs-kpi-box b{display:block;font:600 24px/1.15 'Cinzel',serif;color:#fff;margin-top:4px}
+.cs-kpi-box span{font:600 10px/1.25 'IBM Plex Sans',sans-serif;color:#92929e;text-transform:uppercase}
+
+@media(max-width:920px){
+  .cs-grid2{grid-template-columns:1fr}
+  .cs-desk-only{display:none!important}
+  .cs-head{padding:max(8px,env(safe-area-inset-top)) 12px 8px;gap:8px}
+  .cs-stamp,.cs-h-sub{display:none}
+  .cs-h-title{font-size:14.5px}
+  .cs-body{padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+  .cs-card{padding:13px}
+  .cstudio .form-grid.g6{grid-template-columns:1fr!important}
+  .cstudio .form-grid.g6>*{grid-column:1/-1!important}
+  .cstudio input,.cstudio select,.cstudio textarea{font-size:16px!important;min-height:42px}
+  .cs-pin{width:176px;padding:9px 10px}
+  .cs-tl-row{grid-template-columns:72px 1fr auto;padding:10px}
+}
 `;
   document.head.appendChild(st);
 }
@@ -649,9 +673,9 @@ function renderCasesHubBanner() {
     <div class="cs-hub-banner">
       <div class="cs-hub-top">
         <div>
-          <div class="cs-hub-kicker">ДЕТЕКТИВНЫЙ ШТАБ v4.0 · КРИМИНАЛИСТИКА · ХОЛОДНЫЕ И ЛИЧНЫЕ ЗАБЫТЫЕ ДЕЛА</div>
-          <div class="cs-hub-title">Полноэкранная студия расследований</div>
-          <div class="cs-hub-desc">Раскрывайте сложные преступления, «холодные дела» и свои личные забытые истории из прошлого: стена улик с красными нитями и экспортом в PNG, матрица алиби «Мотив · Средства · Возможность», поминутный таймлайн, интерактивная карта двора с камерами, прогулка по 3D-улице и автоматический Дедуктивный Анализатор.</div>
+          <div class="cs-hub-kicker">ДЕТЕКТИВНЫЙ ШТАБ v5.0 · ХОЛОДНЫЕ И ЛИЧНЫЕ ЗАБЫТЫЕ ДЕЛА</div>
+          <div class="cs-hub-title">Удобная студия расследований</div>
+          <div class="cs-hub-desc">Раскрывайте запутанные преступления и восстанавливайте свои личные забытые истории: доска с красными нитями (удобна и на телефоне, и на компьютере), проверка алиби, поминутная хроника, карта двора с 3D-улицей и автоматический разбор улик.</div>
         </div>
         ${allCases.length ? `<button type="button" class="btn btn-primary" data-cs-open="${esc(allCases[0].id)}">🕵️ Открыть последнее дело в Штабе</button>` : ''}
       </div>
@@ -890,27 +914,27 @@ function renderStudio() {
   el.innerHTML = `
     <div class="cs-head">
       <div class="cs-head-l">
+        <button type="button" class="cs-back" id="cs-close" aria-label="Закрыть Штаб">← <span>К делам</span></button>
         <span class="cs-stamp ${solved ? 'solved' : ''}">${esc(GE.caseStamp ? GE.caseStamp(rec) : 'ДЕЛО')}</span>
-        <div style="min-width:0">
+        <div style="min-width:0;flex:1">
           <div class="cs-h-title">${esc(rec.case_no ? rec.case_no + ' · ' : '')}${esc(rec.title)}</div>
-          <div class="cs-h-sub">Фигурантов: ${d.suspects.length} · Улик: ${d.evidence.length} · Событий: ${d.timeline.length} · Нестыковок: ${d.contradictions.filter(x => !x.resolved).length}${topSus ? ` · Лидер версий: ${esc(topSus.s.name)} (${topSus.sc}%)` : ''}</div>
+          <div class="cs-h-sub">Людей: ${d.suspects.length} · Улик: ${d.evidence.length} · Событий: ${d.timeline.length}${topSus ? ` · Главная версия: ${esc(topSus.s.name)} (${topSus.sc}%)` : ''}</div>
         </div>
       </div>
-      <div class="row" style="gap:6px">
-        <button type="button" class="btn btn-sm" id="cs-to-graph">Граф связей</button>
-        <button type="button" class="btn btn-sm" id="cs-edit-raw">Поля досье</button>
-        <button type="button" class="btn btn-sm" id="cs-export-md">В Obsidian (.md)</button>
-        <button type="button" class="btn btn-sm btn-primary" id="cs-close">Закрыть Штаб ✕</button>
+      <div class="cs-head-acts">
+        <button type="button" class="btn btn-sm cs-desk-only" id="cs-to-graph">Граф</button>
+        <button type="button" class="btn btn-sm" id="cs-edit-raw">Досье</button>
+        <button type="button" class="btn btn-sm" id="cs-export-md">Скачать .md</button>
       </div>
     </div>
     <div class="cs-tabs">
-      <button type="button" data-cstab="board" class="${state.tab === 'board' ? 'on' : ''}">1. Доска улик (Красные нити)</button>
-      <button type="button" data-cstab="suspects" class="${state.tab === 'suspects' ? 'on' : ''}">2. Подозреваемые и Алиби (${d.suspects.length})</button>
-      <button type="button" data-cstab="timeline" class="${state.tab === 'timeline' ? 'on' : ''}">3. Поминутный Таймлайн (${d.timeline.length})</button>
-      <button type="button" data-cstab="evidence" class="${state.tab === 'evidence' ? 'on' : ''}">4. Сейф улик и Ложь (${d.evidence.length})</button>
-      <button type="button" data-cstab="scene3d" class="${state.tab === 'scene3d' ? 'on' : ''}">5. Карта двора и 3D-улица</button>
-      <button type="button" data-cstab="memory" class="${state.tab === 'memory' ? 'on' : ''}">6. Якоря памяти и Развязка</button>
-      <button type="button" data-cstab="deduce" class="${state.tab === 'deduce' ? 'on' : ''}">7. ★ Дедуктивный Разбор</button>
+      <button type="button" data-cstab="board" class="${state.tab === 'board' ? 'on' : ''}">🧩 Доска улик</button>
+      <button type="button" data-cstab="suspects" class="${state.tab === 'suspects' ? 'on' : ''}">👥 Люди (${d.suspects.length})</button>
+      <button type="button" data-cstab="timeline" class="${state.tab === 'timeline' ? 'on' : ''}">⏱ Хроника (${d.timeline.length})</button>
+      <button type="button" data-cstab="evidence" class="${state.tab === 'evidence' ? 'on' : ''}">🔎 Улики (${d.evidence.length})</button>
+      <button type="button" data-cstab="scene3d" class="${state.tab === 'scene3d' ? 'on' : ''}">🗺 Двор 3D</button>
+      <button type="button" data-cstab="memory" class="${state.tab === 'memory' ? 'on' : ''}">🧠 Память</button>
+      <button type="button" data-cstab="deduce" class="${state.tab === 'deduce' ? 'on' : ''}">★ Разбор</button>
     </div>
     <div class="cs-body" id="cs-body">
       ${renderTabContent(rec, d, ranked)}
@@ -921,27 +945,34 @@ function renderStudio() {
 
 function renderTabContent(rec, d, ranked) {
   if (state.tab === 'board') {
+    const maxPinX = d.pins.reduce((m, p) => Math.max(m, (p.x || 0) + 230), 940);
+    const maxPinY = d.pins.reduce((m, p) => Math.max(m, (p.y || 0) + 120), 600);
     return `
-      <div class="cs-board-wrap" id="cs-board">
+      <div class="cs-board-shell">
         <div class="cs-board-bar">
-          <button type="button" class="btn btn-sm btn-primary" id="cs-add-pin">+ Карточка на стену</button>
-          <button type="button" class="btn btn-sm" id="cs-rebuild-pins">Собрать из дела</button>
-          <button type="button" class="btn btn-sm" id="cs-ring-pins">◎ Разложить по кругу</button>
-          <button type="button" class="btn btn-sm" id="cs-png-pins">📷 Скачать PNG доски</button>
-          <span class="badge" style="background:rgba(8,8,12,.92)">${state.linkFrom ? 'Кликните «🧶 Нить» на второй карточке…' : 'Перетаскивайте карточки · клик по подписи красной нити меняет или удаляет её'}</span>
+          <button type="button" class="btn btn-sm btn-primary" id="cs-add-pin">+ Карточка</button>
+          <button type="button" class="btn btn-sm" id="cs-fit-pins">📱 Под экран</button>
+          <button type="button" class="btn btn-sm" id="cs-ring-pins">◎ По кругу</button>
+          <button type="button" class="btn btn-sm" id="cs-rebuild-pins">↻ Из дела</button>
+          <button type="button" class="btn btn-sm" id="cs-png-pins">📷 Снимок PNG</button>
+          <span class="badge" style="background:rgba(12,12,18,.9)">${state.linkFrom ? 'Нажмите «🧶 Нить» на второй карточке…' : 'Фон двигается пальцем · карточки перетаскиваются'}</span>
         </div>
-        <svg class="cs-board-svg" id="cs-board-svg">${renderSvgThreads(d)}</svg>
-        ${d.pins.map(p => `
-          <div class="cs-pin ${esc(p.kind || '')} ${state.linkFrom === p.id ? 'linking' : ''}" data-pin="${esc(p.id)}" style="left:${p.x}px;top:${p.y}px">
-            <small>${esc({ core: 'ЦЕНТР ДЕЛА', suspect: 'ПОДОЗРЕВАЕМЫЙ', victim: 'ПОТЕРПЕВШИЙ', witness: 'СВИДЕТЕЛЬ', evidence: 'УЛИКА', note: 'ВЕРСИЯ / ФАКТ' }[p.kind] || 'ЗАЦЕПКА')}</small>
-            <b>${esc(p.title)}</b>
-            ${p.sub ? `<span>${esc(p.sub)}</span>` : ''}
-            <div class="cs-pin-acts">
-              <button type="button" data-pin-link="${esc(p.id)}">🧶 Нить</button>
+        <div class="cs-board-wrap" id="cs-board">
+          <div class="cs-board-stage" id="cs-board-stage" style="min-width:${maxPinX}px;min-height:${maxPinY}px">
+            <svg class="cs-board-svg" id="cs-board-svg">${renderSvgThreads(d)}</svg>
+            ${d.pins.map(p => `
+              <div class="cs-pin ${esc(p.kind || '')} ${state.linkFrom === p.id ? 'linking' : ''}" data-pin="${esc(p.id)}" style="left:${p.x}px;top:${p.y}px">
+                <small>${esc({ core: 'ЦЕНТР ДЕЛА', suspect: 'ПОДОЗРЕВАЕМЫЙ', victim: 'ПОТЕРПЕВШИЙ', witness: 'СВИДЕТЕЛЬ', evidence: 'УЛИКА', note: 'ВЕРСИЯ / ФАКТ' }[p.kind] || 'ЗАЦЕПКА')}</small>
+                <b>${esc(p.title)}</b>
+                ${p.sub ? `<span>${esc(p.sub)}</span>` : ''}
+                <div class="cs-pin-acts">
+                  <button type="button" data-pin-link="${esc(p.id)}">🧶 Нить</button>
               <button type="button" data-pin-edit="${esc(p.id)}" title="Редактировать карточку">✎</button>
               <button type="button" data-pin-del="${esc(p.id)}" title="Убрать со стены">✕</button>
             </div>
           </div>`).join('')}
+          </div>
+        </div>
       </div>
       <div class="cs-grid2">
         <div class="cs-card">
@@ -1349,17 +1380,35 @@ function wireStudioEvents(el, rec, d, ranked) {
       renderStudio();
       GE.toast('Доска собрана из фигурантов и улик дела');
     };
-    $('#cs-ring-pins', el).onclick = () => {
+    $('#cs-fit-pins', el).onclick = () => {
       const board = $('#cs-board', el);
-      const cx = Math.max(260, (board.clientWidth || 900) / 2 - 100);
-      const cy = Math.max(180, (board.clientHeight || 520) / 2 - 40);
+      const w = Math.max(300, board.clientWidth || 360);
+      const cols = w < 520 ? 1 : w < 820 ? 2 : 3;
+      const cardW = w < 520 ? 190 : 215;
+      const gapX = cols === 1 ? 0 : Math.floor((w - cols * cardW) / (cols + 1));
+      d.pins.forEach((p, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        p.x = cols === 1 ? Math.max(14, Math.round((w - 184) / 2)) : Math.max(12, gapX + col * (cardW + gapX));
+        p.y = 24 + row * 126;
+      });
+      syncCaseRecord(rec);
+      renderStudio();
+      const stage = $('#cs-board-stage', el);
+      if (stage) stage.classList.add('fit-mobile');
+      GE.toast('Карточки аккуратно выстроены под ширину вашего экрана');
+    };
+    $('#cs-ring-pins', el).onclick = () => {
+      const stage = $('#cs-board-stage', el) || $('#cs-board', el);
+      const cx = Math.max(360, (stage.scrollWidth || 940) / 2 - 100);
+      const cy = Math.max(220, (stage.scrollHeight || 600) / 2 - 40);
       const core = d.pins.find(p => p.kind === 'core') || d.pins[0];
       const rest = d.pins.filter(p => p !== core);
       if (core) { core.x = Math.round(cx); core.y = Math.round(cy); }
       rest.forEach((p, idx) => {
         const ang = (idx / Math.max(1, rest.length)) * Math.PI * 2 - Math.PI / 2;
-        p.x = Math.max(12, Math.round(cx + Math.cos(ang) * Math.min(340, cx - 24)));
-        p.y = Math.max(52, Math.round(cy + Math.sin(ang) * Math.min(200, cy - 48)));
+        p.x = Math.max(16, Math.round(cx + Math.cos(ang) * 300));
+        p.y = Math.max(24, Math.round(cy + Math.sin(ang) * 195));
       });
       syncCaseRecord(rec);
       renderStudio();
@@ -1428,6 +1477,7 @@ function wireStudioEvents(el, rec, d, ranked) {
       };
     });
 
+    const stage = $('#cs-board-stage', board) || board;
     board.querySelectorAll('.cs-pin').forEach(pinEl => {
       pinEl.addEventListener('pointerdown', ev => {
         if (ev.target.closest('button')) return;
@@ -1436,9 +1486,11 @@ function wireStudioEvents(el, rec, d, ranked) {
         if (!pin) return;
         pinEl.setPointerCapture(ev.pointerId);
         const startX = ev.clientX, startY = ev.clientY, origX = pin.x, origY = pin.y;
+        const maxW = Math.max(stage.scrollWidth || 940, board.clientWidth || 360);
+        const maxH = Math.max(stage.scrollHeight || 600, board.clientHeight || 500);
         const onMove = mv => {
-          pin.x = Math.max(8, Math.min(board.clientWidth - 210, origX + mv.clientX - startX));
-          pin.y = Math.max(46, Math.min(board.clientHeight - 88, origY + mv.clientY - startY));
+          pin.x = Math.max(8, Math.min(maxW - 196, origX + mv.clientX - startX));
+          pin.y = Math.max(12, Math.min(maxH - 84, origY + mv.clientY - startY));
           pinEl.style.left = pin.x + 'px';
           pinEl.style.top = pin.y + 'px';
           $('#cs-board-svg', board).innerHTML = renderSvgThreads(d);
