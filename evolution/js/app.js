@@ -9,7 +9,8 @@ let S = {
   likes: ['chicken', 'rice', 'eggs', 'veg', 'cottage'],
   avoid: [], taboo: [], budget: 2, maxTime: 40, meals: 3,
   mealFilter: 'all', fitOnly: false, sort: 'fit', shown: 12,
-  plan: null,
+  q: '', favOnly: false, favs: [], pal: 'ember',
+  week: null, day: 0,
   look: { sleep: 7, water: 2, skin: 1, hair: 0, teeth: 1, spf: 0, posture: 1, clothes: 1 },
   level: 'gym', days: 3, tab: 0,
   habits: {}, lastDay: null, xp: 0, streak: 0
@@ -41,6 +42,18 @@ function toast(msg) {
   toastEl.classList.add('on');
   clearTimeout(toastT);
   toastT = setTimeout(() => toastEl.classList.remove('on'), 2200);
+}
+
+/* ---------------- THEME ---------------- */
+const PALS = { ember:'#0a0806', mint:'#04100d', violet:'#07061a', ruby:'#0d0406', ice:'#05090f', sand:'#f7f3ec' };
+function setPal(p) {
+  if (!PALS[p]) p = 'ember';
+  S.pal = p;
+  document.documentElement.dataset.pal = p;
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute('content', PALS[p]);
+  $$('#pal button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  save();
 }
 
 /* ---------------- FOOD MATH ---------------- */
@@ -89,7 +102,7 @@ function renderFood() {
   $('#goalNote').textContent = GOAL_TXT[S.goal][1];
   $('#tdeeVal').textContent = Math.round(t.tdee);
   renderRecipes();
-  if (S.plan) renderMenu();
+  if (S.week) renderMenu();
 }
 
 function calcFood() {
@@ -124,6 +137,16 @@ function filteredRecipes() {
     list = list.filter(r => r.time <= S.maxTime && r.price <= S.budget && r.goal.includes(S.goal));
   }
   if (S.mealFilter !== 'all') list = list.filter(r => r.meal.includes(S.mealFilter));
+  if (S.favOnly) list = list.filter(r => S.favs.includes(r.id));
+  const q = (S.q || '').trim().toLowerCase();
+  if (q) {
+    const byWord = n => n.toLowerCase().includes(q);
+    list = list.filter(r =>
+      byWord(r.name) || byWord(r.short) ||
+      r.ing.some(([i]) => byWord(i)) ||
+      r.k.some(k => byWord(FOODS[k] || ''))
+    );
+  }
   const cmp = {
     fit: (a, b) => recipeScore(b) - recipeScore(a),
     fast: (a, b) => a.time - b.time || recipeScore(b) - recipeScore(a),
@@ -137,9 +160,10 @@ function filteredRecipes() {
 
 function recipeCard(r) {
   const liked = r.k.filter(k => S.likes.includes(k)).slice(0, 2);
-  const added = S.plan && S.plan.items.some(i => i.id === r.id);
+  const added = S.week && S.week.some(d => d.some(i => i.id === r.id));
   const mealT = targets().kcal / Math.max(3, S.meals);
   const pf = clamp(Math.round((mealT / r.kcal) * 10) / 10, 0.5, 2.2);
+  const fav = S.favs.includes(r.id);
   return `<article class="rec">
     <div class="rec-img">
       <img src="${A(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async">
@@ -149,6 +173,7 @@ function recipeCard(r) {
         ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
       </div>
       <span class="rec-kcal">${r.kcal} ккал${pf !== 1 ? ` · ×${pf}` : ''}</span>
+      <button class="fav ${fav ? 'on' : ''}" data-fav="${r.id}" aria-label="В избранное">${fav ? '♥' : '♡'}</button>
     </div>
     <div class="rec-body">
       <h4>${r.name}</h4>
@@ -216,15 +241,14 @@ function closeRecipe() {
 }
 
 /* ---------------- MENU PLAN ---------------- */
-function buildMenu(count = S.meals) {
+function buildDay(used) {
+  const count = S.meals;
   const slots = count === 3 ? ['breakfast', 'lunch', 'dinner']
     : count === 4 ? ['breakfast', 'lunch', 'snack', 'dinner']
       : ['breakfast', 'snack', 'lunch', 'snack', 'dinner'];
-  const used = new Set();
-  const items = [];
   const t = targets();
   const slotTarget = t.kcal / slots.length;
-  const slotProt = t.prot / slots.length;
+  const items = [];
   slots.forEach(slot => {
     let pool = RECIPES.filter(r =>
       r.meal.includes(slot) &&
@@ -232,33 +256,52 @@ function buildMenu(count = S.meals) {
       !r.k.some(k => S.avoid.includes(k)) &&
       !used.has(r.id)
     );
-    if (!pool.length) pool = RECIPES.filter(r => r.meal.includes(slot) && !used.has(r.id));
-    if (!pool.length) pool = RECIPES.filter(r => !used.has(r.id));
-    if (!pool.length) return;
-    // ближайшие по калориям к цели приёма, среди них — лучшие по вкусу
+    if (pool.length < 3) pool = RECIPES.filter(r => r.meal.includes(slot) && !r.k.some(k => S.avoid.includes(k)));
+    if (!pool.length) pool = RECIPES;
     const ranked = pool
       .map(r => ({ r, score: recipeScore(r) }))
       .sort((a, b) => b.score - a.score)
-      .slice(0, 10)
+      .slice(0, 12)
       .sort((a, b) => Math.abs(a.r.kcal - slotTarget) - Math.abs(b.r.kcal - slotTarget));
     const shortlist = ranked.slice(0, 3);
     const pick = shortlist[Math.floor(Math.random() * shortlist.length)].r;
     used.add(pick.id);
     items.push({ id: pick.id, slot });
   });
-  S.plan = { items, count, kcal: t.kcal, prot: t.prot };
+  return items;
+}
+
+function buildMenu(days = 7) {
+  const used = new Set();
+  S.week = [];
+  for (let d = 0; d < days; d++) {
+    const items = buildDay(used);
+    if (used.size > 18) used.clear();
+    S.week.push(items);
+  }
+  S.day = 0;
   renderMenu();
   save();
 }
 
-function renderMenu() {
-  if (!S.plan) { $('#menuPlan').innerHTML = '<div class="empty">Нажми «Собрать меню» — подберу блюда под твои калории и вкусы.</div>'; return; }
+function dayKcal(items) {
   const t = targets();
-  const raw = S.plan.items.map(it => RECIPES.find(x => x.id === it.id)).filter(Boolean);
+  const raw = items.map(i => RECIPES.find(r => r.id === i.id)).filter(Boolean);
   const sumRaw = raw.reduce((a, r) => a + r.kcal, 0) || 1;
-  const f = Math.min(2.5, Math.max(0.6, Math.round((t.kcal / sumRaw) * 20) / 20));
+  return Math.min(2.5, Math.max(0.6, Math.round((t.kcal / sumRaw) * 20) / 20));
+}
+
+function renderMenu() {
+  if (!S.week) { $('#menuPlan').innerHTML = '<div class="empty">Нажми «Собрать на неделю» — подберу блюда под твои калории и вкусы.</div>'; $('#weekTabs').innerHTML = ''; return; }
+  const t = targets();
+  $('#weekTabs').innerHTML = S.week.map((d, i) => {
+    const sum = d.reduce((a, it) => a + Math.round((RECIPES.find(r => r.id === it.id)?.kcal || 0) * dayKcal(d)), 0);
+    return `<button class="day ${i === S.day ? 'on' : ''}" data-day="${i}">Д${i + 1} · ${sum}</button>`;
+  }).join('');
+  const items = S.week[S.day] || [];
+  const f = dayKcal(items);
   let sumK = 0, sumP = 0;
-  const rows = S.plan.items.map((it, i) => {
+  const rows = items.map((it, i) => {
     const r = RECIPES.find(x => x.id === it.id);
     if (!r) return '';
     const k = Math.round(r.kcal * f / 10) * 10;
@@ -273,20 +316,23 @@ function renderMenu() {
     </div>`;
   }).join('');
   const dk = t.kcal - sumK;
-  const verdict = Math.abs(dk) <= 60 ? 'Точное попадание в норму'
+  const verdict = Math.abs(dk) <= 60 ? 'Попадание в норму'
     : dk > 0 ? `Недобор ${dk} ккал — добавь перекус`
-      : `Перебор ${Math.abs(dk)} ккал — убери перекус или уменьши ×`;
+      : `Перебор ${Math.abs(dk)} ккал — убери перекус`;
   $('#menuPlan').innerHTML = `<div class="menu-day">${rows}</div>
-    <div class="total-line"><span>Итого в меню</span><span><b>${sumK}</b> из ${t.kcal} ккал</span></div>
-    <div class="total-line" style="border:0;padding-top:6px"><span>Белок</span><span><b>${sumP}</b> из ${t.prot} г</span></div>
-    <div class="note" style="margin-top:8px"><b>${verdict}.</b> Умножай вес продуктов на ×${f} — это твоя порция, а не «средняя» из рецепта.</div>`;
+    <div class="total-line"><span>Итого в день</span><span><b>${sumK}</b> из ${t.kcal} ккал</span></div>
+    <div class="total-line" style="border:0;padding-top:5px"><span>Белок</span><span><b>${sumP}</b> из ${t.prot} г</span></div>
+    <div class="note"><b>${verdict}.</b> Умножай вес продуктов на ×${f} — это твоя порция.</div>`;
+  const wk = S.week.reduce((a, d) =>
+    a + d.reduce((x, it) => x + (RECIPES.find(r => r.id === it.id)?.kcal || 0) * dayKcal(d), 0), 0);
+  $('#weekSum').textContent = `~${Math.round(wk / S.week.length)} ккал/день · ${S.week.length} дн.`;
   renderShopping();
 }
 
 function renderShopping() {
-  if (!S.plan) { $('#shoppingList').innerHTML = '<div class="empty">Список появится вместе с меню.</div>'; return; }
+  if (!S.week) { $('#shoppingList').innerHTML = '<div class="empty">Появится вместе с меню.</div>'; return; }
   const seen = new Map();
-  S.plan.items.forEach(it => {
+  S.week.flat().forEach(it => {
     const r = RECIPES.find(x => x.id === it.id);
     if (!r) return;
     r.ing.forEach(([name, amt]) => {
@@ -297,7 +343,7 @@ function renderShopping() {
   const rows = [...seen.entries()].map(([n, a]) =>
     `<div class="ing"><span>${n}</span><span>${a.length > 1 ? a.length + '×' : a[0]}</span></div>`
   ).join('');
-  $('#shoppingList').innerHTML = rows + `<button class="btn ghost" style="margin-top:14px" id="copyList">Скопировать список</button>`;
+  $('#shoppingList').innerHTML = `<p style="font-size:11.5px;color:var(--dim);margin-bottom:6px">На всю неделю, ${S.week.length} дней · ${seen.size} позиций</p>` + rows + `<button class="btn ghost" style="margin-top:12px" id="copyList">Скопировать список</button>`;
   $('#copyList').onclick = () => {
     const txt = [...seen.entries()].map(([n, a]) => `${n} — ${a.join(' / ')}`).join('\n');
     navigator.clipboard?.writeText(txt).then(() => toast('Список скопирован'), () => toast('Не вышло скопировать'));
@@ -623,8 +669,24 @@ function initNav() {
 }
 
 /* ---------------- BOOT ---------------- */
+function renderFavCount() {
+  const el = $('#favCount');
+  if (el) el.textContent = S.favs.length;
+}
+
 function boot() {
   load();
+  setPal(S.pal || 'ember');
+  $('#pal').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]');
+    if (b) setPal(b.dataset.p);
+  });
+  renderFavCount();
+  $('#favOnly').classList.toggle('on', !!S.favOnly);
+  const si = $('#searchInp');
+  si.value = S.q || '';
+  si.addEventListener('input', () => { S.q = si.value; save(); renderRecipes(true); });
+  $('#searchClr').onclick = () => { S.q = ''; si.value = ''; save(); renderRecipes(true); };
   // food inputs
   $('#sex').value = S.sex; $('#age').value = S.age; $('#height').value = S.h;
   $('#weight').value = S.w; $('#act').value = S.act;
@@ -644,7 +706,7 @@ function boot() {
   const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
   document.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-tab],[data-look],[data-add-modal],[data-swap],[data-close]');
+    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-tab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p]');
     if (!t) return;
     const d = t.dataset;
     if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
@@ -661,17 +723,28 @@ function boot() {
     if (d.meal) { S.mealFilter = d.meal; save(); $$('#mealFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.meal === S.mealFilter)); renderRecipes(true); }
     if (d.open) openRecipe(d.open);
     if (d.add) {
-      if (!S.plan) buildMenu();
-      else if (!S.plan.items.some(i => i.id === d.add)) {
-        const r = RECIPES.find(x => x.id === d.add);
-        S.plan.items.push({ id: r.id, slot: r.meal[0] });
-        renderMenu(); save();
-      }
-      toast('Добавлено в меню'); renderRecipes();
+      if (!S.week) buildMenu(7);
+      const dayItems = S.week[S.day];
+      if (dayItems.some(i => i.id === d.add)) { toast('Уже в этом дне'); return; }
+      const r = RECIPES.find(x => x.id === d.add);
+      dayItems.push({ id: r.id, slot: r.meal[0] });
+      renderMenu(); save(); renderRecipes();
+      toast('Добавил в день ' + (S.day + 1));
     }
-    if (d.addModal) { if (!S.plan) buildMenu(); else if (!S.plan.items.some(i => i.id === d.addModal)) S.plan.items.push({ id: d.addModal, slot: RECIPES.find(x => x.id === d.addModal).meal[0] }); renderMenu(); save(); toast('Добавлено в меню'); closeRecipe(); }
+    if (d.addModal) {
+      if (!S.week) buildMenu(7);
+      if (!S.week[S.day].some(i => i.id === d.addModal)) S.week[S.day].push({ id: d.addModal, slot: RECIPES.find(x => x.id === d.addModal).meal[0] });
+      renderMenu(); save(); toast('Добавил в день ' + (S.day + 1)); closeRecipe();
+    }
     if (d.close !== undefined) closeRecipe();
-    if (d.rm) { S.plan.items.splice(+d.rm, 1); renderMenu(); save(); renderRecipes(); }
+    if (d.rm) { S.week[S.day].splice(+d.rm, 1); renderMenu(); save(); renderRecipes(); renderShopping(); }
+    if (d.day !== undefined) { S.day = +d.day; save(); renderMenu(); }
+    if (d.fav) {
+      const i = S.favs.indexOf(d.fav);
+      i >= 0 ? S.favs.splice(i, 1) : S.favs.push(d.fav);
+      save(); renderRecipes(); renderFavCount();
+      toast(i >= 0 ? 'Убрал из избранного' : 'В избранном');
+    }
     if (d.h) {
       S.habits[d.h] = !S.habits[d.h];
       if (S.habits[d.h]) S.xp += 10; else S.xp = Math.max(0, S.xp - 10);
@@ -696,6 +769,11 @@ function boot() {
   });
 
   $('#calcBtn').onclick = () => { calcFood(); toast('Пересчитано под тебя'); $('#kcal').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('#favOnly').onclick = () => {
+    S.favOnly = !S.favOnly;
+    $('#favOnly').classList.toggle('on', S.favOnly);
+    save(); renderRecipes(true);
+  };
   $('#fitOnly').onclick = () => {
     S.fitOnly = !S.fitOnly;
     $('#fitOnly').classList.toggle('on', S.fitOnly);
@@ -706,8 +784,8 @@ function boot() {
     if (e.target.closest('#moreBtn')) { S.shown += 24; renderRecipes(); }
   });
   $('#sortSel').onchange = e => { S.sort = e.target.value; save(); renderRecipes(true); };
-  $('#menuBuild').onclick = () => { buildMenu(); toast('Меню на день готово'); };
-  $('#menuShuffle').onclick = () => { buildMenu(); toast('Перемешал'); };
+  $('#menuBuild').onclick = () => { buildMenu(7); toast('Меню на 7 дней готово'); };
+  $('#menuShuffle').onclick = () => { buildMenu(7); toast('Перемешал'); };
   $('#modalClose').onclick = closeRecipe;
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeRecipe(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRecipe(); });
@@ -728,7 +806,7 @@ function boot() {
   $('#sortSel').value = S.sort;
   S.shown = 12;
   renderFood();
-  if (!S.plan) buildMenu();
+  if (!S.week) buildMenu(7);
   initNav();
 }
 
