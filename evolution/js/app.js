@@ -117,7 +117,7 @@ function calcFood() {
 
 /* ---------------- RECIPES ---------------- */
 const MEALS = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' };
-const TAG_NAMES = { all:'Все', home:'Домашнее', fast:'Быстро', budget:'Дёшево', comfort:'Уютное', oven:'Из духовки' };
+const TAG_NAMES = { all:'Все', home:'Домашнее', fast:'Быстро', budget:'Дёшево', comfort:'Уютное', oven:'Из духовки', soup:'Супы', bakery:'Тесто', morning:'На завтрак', slow:'Надолго' };
 
 function recipeScore(r) {
   let s = 0;
@@ -182,6 +182,7 @@ function recipeCard(r) {
         <span class="rtag goal">${r.goal.includes(S.goal) ? 'под цель' : MEALS[r.meal[0]]}</span>
         ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
         ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
+        ${(r.equip && r.equip.length) ? `<span class="rtag det">${r.steps.length} шаг. · полный разбор</span>` : ''}
       </div>
       <span class="rec-kcal" title="${r.light ? `Обычный ${r.kcal} ккал · полегче ${r.light.kcal} ккал` : ''}">${m.kcal}${alt} ккал${pf !== 1 ? ` ·×${pf}` : ''}</span>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${r.id}" aria-label="В избранное">${fav ? '♥' : '♡'}</button>
@@ -222,18 +223,30 @@ function renderRecipes(reset) {
 }
 
 /* ---------------- RECIPE MODAL ---------------- */
+function fmtAmt(a, grams, factor) {
+  const n = +(grams * factor);
+  const v = n >= 10 ? Math.round(n / 5) * 5 : Math.round(n * 10) / 10;
+  return v + ' г';
+}
+
 function openRecipe(id) {
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
   S.openId = id;
   const t = targets();
   const m = macrosOf(r);
-  const portion = clamp(Math.round((t.kcal / Math.max(3, S.meals) / m.kcal) * 10) / 10, 0.5, 2);
+  const factor = clamp(Math.round((t.kcal / Math.max(3, S.meals) / m.kcal) * 20) / 20, 0.5, 2);
+  const totalK = Math.round(r.kcal * factor);
+  const serv = r.serv || 2;
   $('#modalHeroImg').src = A(r.img[0]);
   $('#modalHeroImg').alt = r.name;
   const gallery = r.img.map((im, i) =>
     `<img src="${A(im)}" data-swap="${im}" class="${i === 0 ? 'on' : ''}" alt="${r.name} фото ${i + 1}" loading="lazy">`
   ).join('');
+  const ingreds = r.ing.map(([a, b, g], idx) => {
+    const weight = g ? `<em>${fmtAmt(a, g, factor)}</em>` : '';
+    return `<label class="ing chk"><input type="checkbox" data-chk="${idx}"><span>${a}</span>${weight}<u>${b}</u></label>`;
+  }).join('');
   $('#modalContent').innerHTML = `
     <h3 style="font-size:clamp(22px,5.5vw,30px);margin-bottom:6px">${r.name}</h3>
     <p style="color:var(--muted);font-size:14px;margin-bottom:2px">${r.short}</p>
@@ -242,17 +255,43 @@ function openRecipe(id) {
       <button class="${S.lite ? 'on' : ''}" data-lite="1">Полегче · ${r.light.kcal} ккал</button>
     </div>` : ''}
     <div class="m-stats">
-      <div class="m-stat"><b>${m.kcal}</b><span>ккал</span></div>
+      <div class="m-stat"><b>${m.kcal}</b><span>ккал/порц.</span></div>
       <div class="m-stat"><b style="color:var(--ok)">${m.p}</b><span>белок</span></div>
       <div class="m-stat"><b>${m.f}/${m.c}</b><span>ж/у</span></div>
-      <div class="m-stat"><b>${portion}</b><span>порций*</span></div>
+      <div class="m-stat"><b>${r.time}</b><span>мин</span></div>
     </div>
     ${r.img.length > 1 ? `<div class="gallery">${gallery}</div>` : ''}
-    ${S.lite && r.light ? '<div class="m-tip" style="margin-top:10px"><b>Лёгкий вариант:</b> без масла и сметаны, порция меньше, гарнир — овощи вместо картофеля. Вкус тот же, минус калории.</div>' : ''}
-    <div class="m-tip" style="margin-top:0">*Чтобы вписаться в <b>${t.kcal} ккал</b> и ${t.mealP} г белка за приём — умножь всё в рецепте на ${portion}. Это нормально: рецепт — шаблон, а не догма.</div>
-    <div class="m-sec"><h5>Ингредиенты</h5>${r.ing.map(([a, b]) => `<div class="ing"><span>${a}</span><span>${b}</span></div>`).join('')}</div>
-    <div class="m-sec"><h5>Как готовить</h5><ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
-    <div class="m-tip"><b>Главное:</b> ${r.tip}</div>
+
+    <div class="m-sec"><h5>Порция под тебя</h5>
+      <div class="portion-box">
+        <div class="pb-row"><span>Блюдо целиком</span><b>${r.portion || 300} г · ${serv} порц. · ${r.kcal * serv} ккал</b></div>
+        <div class="pb-row"><span>Твоя порция (×${factor})</span><b>${Math.round((r.portion || 300) / serv * factor)} г · ${totalK} ккал · ${Math.round(m.p * factor)} г белка</b></div>
+        <div class="pb-row"><span>Цель приёма</span><b>${Math.round(t.kcal / Math.max(3, S.meals))} ккал · ${t.mealP} г белка</b></div>
+        <div class="pb-scale"><i style="width:${clamp(Math.round(totalK / (t.kcal / Math.max(3, S.meals)) * 100), 8, 100)}%"></i><span>${totalK}</span></div>
+        <div class="pb-note">${Math.abs(totalK - t.kcal / Math.max(3, S.meals)) <= 80 ? 'Вписывается в норму почти идеально.' : totalK > t.kcal / Math.max(3, S.meals) ? 'Чуть выше нормы — добери белком и овощами, вес ниже в граммах.' : 'Ниже нормы — добавь гарнир или перекус.'}</div>
+      </div>
+    </div>
+
+    ${r.equip && r.equip.length ? `<div class="m-sec"><h5>Что нужно</h5><div class="eq-list">${r.equip.map(e => `<span>${e}</span>`).join('')}</div></div>` : ''}
+
+    <div class="m-sec"><h5>Ингредиенты <small class="hint-inline">(вес уже под твою порцию)</small></h5>
+      <div class="ing-list">${ingreds}</div>
+    </div>
+
+    <div class="m-sec"><h5>Как готовить</h5><ol class="steps big">${r.steps.map((s, i) => `<li><i>${i + 1}</i><div>${s}</div></li>`).join('')}</ol>
+      <div class="timer-row">
+        <button class="timer-btn" data-timer="${r.time * 60}">⏱ Таймер на ${r.time} мин</button>
+        <span id="timerOut" class="timer-out"></span>
+      </div>
+    </div>
+
+    ${r.mistakes ? `<div class="m-warn"><b>Главная ошибка:</b> ${r.mistakes}</div>` : ''}
+    <div class="m-tip"><b>Техника:</b> ${r.tip}</div>
+    ${r.store ? `<div class="m-mini"><b>Хранение.</b> ${r.store}</div>` : ''}
+    ${r.swap ? `<div class="m-mini"><b>Замены.</b> ${r.swap}</div>` : ''}
+    ${r.pair ? `<div class="m-mini"><b>Подача.</b> ${r.pair}</div>` : ''}
+    ${S.lite && r.light ? '<div class="m-tip" style="margin-top:10px"><b>Лёгкий вариант:</b> без масла и сметаны, гарнир — овощи вместо картофеля, порция меньше. Вкус тот же.</div>' : ''}
+
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn" data-add-modal="${r.id}">+ Добавить в меню</button>
       <button class="btn ghost" style="width:auto;padding:0 16px" data-close>Закрыть</button>
@@ -265,6 +304,57 @@ function openRecipe(id) {
 function closeRecipe() {
   $('#modal').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+/* ---------------- PORTION CALC ---------------- */
+const PER100 = {
+  chicken:'Куриная грудка', turkey:'Индейка', beef:'Говядина', pork:'Свинина', mince:'Фарш 10%',
+  'white-fish':'Белая рыба', salmon:'Лосось', shrimp:'Креветки', eggs:'Яйцо (1 шт ~55 г)',
+  cottage:'Творог 5%', cheese:'Сыр', yogurt:'Йогурт натуральный', milk:'Молоко 2,5%',
+  rice:'Рис отварной', buckwheat:'Гречка отварная', pasta:'Макароны отварные', potato:'Картофель отварной',
+  oats:'Овсянка на воде', bread:'Хлеб', legumes:'Фасоль отварная', avocado:'Авокадо', banana:'Банан (1 шт ~120 г)',
+  apple:'Яблоко (1 шт ~180 г)', nuts:'Орехи', honey:'Мёд', butter:'Масло сливочное', 'olive-oil':'Масло растительное',
+  'sour-cream':'Сметана 20%', mayo:'Майонез', mushroom:'Грибы', sausage:'Сосиски', tushonka:'Тушёнка',
+  'tomato-paste':'Томатная паста', 'soy-sauce':'Соевый соус'
+};
+// ккал, белок, жир, углеводы на 100 г
+const NUTRI = {
+  chicken:[165,31,3.6,0], turkey:[189,29,7,0], beef:[250,26,17,0], pork:[290,25,22,0], mince:[235,20,17,0],
+  'white-fish':[90,19,1.3,0], salmon:[208,20,13,0], shrimp:[99,24,0.3,0.2], eggs:[155,13,11,1.1],
+  cottage:[121,17,5,3], cheese:[364,25,29,2], yogurt:[60,10,1,4], milk:[60,3,3.2,4.8],
+  rice:[130,2.7,0.3,28], buckwheat:[110,4,1.1,21], pasta:[157,5.8,0.9,31], potato:[87,2,0.1,20],
+  oats:[88,3,1.7,15], bread:[265,9,3.2,49], legumes:[127,8.7,0.5,22], avocado:[160,2,15,9],
+  banana:[89,1.1,0.3,23], apple:[52,0.3,0.2,14], nuts:[600,20,52,12], honey:[304,0,0,82],
+  butter:[717,0.5,81,0.1], 'olive-oil':[884,0,100,0], 'sour-cream':[206,2.8,20,3],
+  mayo:[680,1,75,1], mushroom:[27,3,1,3.3], sausage:[300,13,27,2], tushonka:[250,16,20,1],
+  'tomato-paste':[82,4.3,0.5,19], 'soy-sauce':[53,8,0,5]
+};
+
+function renderPort() {
+  const sel = $('#pProd');
+  if (!sel) return;
+  if (!sel.options.length) {
+    sel.innerHTML = Object.entries(PER100).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+    sel.value = 'chicken';
+  }
+  const key = sel.value;
+  const g = clamp(+$('#pWeight').value || 0, 0, 3000);
+  const n = NUTRI[key] || [0, 0, 0, 0];
+  const t = targets();
+  const kcal = Math.round(n[0] * g / 100);
+  const p = Math.round(n[1] * g / 100 * 10) / 10;
+  const f = Math.round(n[2] * g / 100 * 10) / 10;
+  const c = Math.round(n[3] * g / 100 * 10) / 10;
+  const share = Math.round(kcal / t.kcal * 100);
+  $('#pSum').textContent = `${kcal} ккал · ${share}% дневной нормы`;
+  const other = Math.round(g / n[1] * (t.prot - p)) || 0;
+  $('#pOut').innerHTML = `
+    <div class="pbig"><b>${kcal}</b><span>ккал в ${g} г</span></div>
+    <div class="pbar"><i style="width:${clamp(share, 2, 100)}%"></i></div>
+    <div class="prow"><span>Белок</span><b>${p} г</b><span class="pd">${Math.round(p / t.prot * 100)}% нормы</span></div>
+    <div class="prow"><span>Жиры</span><b>${f} г</b><span class="pd">${Math.round(f / t.fat * 100)}% нормы</span></div>
+    <div class="prow"><span>Углеводы</span><b>${c} г</b><span class="pd">${Math.round(c / t.carb * 100)}% нормы</span></div>
+    <div class="pnote">${p >= t.mealP ? `Белка хватает на приём (норма ${t.mealP} г).` : `До нормы приёма не хватает ${Math.round(t.mealP - p)} г белка. ${n[1] < 8 ? 'Этот продукт — почти без белка: добавь творог, яйца, курицу или рыбу.' : `Чтобы добить норму только им, нужно ещё ${Math.round((t.mealP - p) / n[1] * 100)} г.`}`}</div>`;
 }
 
 /* ---------------- FRIDGE ---------------- */
@@ -418,10 +508,36 @@ function renderShopping() {
   const rows = [...seen.entries()].map(([n, a]) =>
     `<div class="ing"><span>${n}</span><span>${a.length > 1 ? a.length + '×' : a[0]}</span></div>`
   ).join('');
-  $('#shoppingList').innerHTML = `<p style="font-size:11.5px;color:var(--dim);margin-bottom:6px">На всю неделю, ${S.week.length} дней · ${seen.size} позиций</p>` + rows + `<button class="btn ghost" style="margin-top:12px" id="copyList">Скопировать список</button>`;
+  $('#shoppingList').innerHTML = `<p style="font-size:11.5px;color:var(--dim);margin-bottom:6px">На всю неделю, ${S.week.length} дней · ${seen.size} позиций</p>` + rows + `<div style="display:flex;gap:7px;margin-top:12px">
+    <button class="btn ghost" id="copyList" style="width:auto;flex:1">Скопировать</button>
+    <button class="btn ghost" id="dlList" style="width:auto;flex:1">↓ Файлом</button></div>`;
+  const txt = [...seen.entries()].map(([n, a]) => `${n} — ${a.join(' / ')}`).join('\n');
   $('#copyList').onclick = () => {
-    const txt = [...seen.entries()].map(([n, a]) => `${n} — ${a.join(' / ')}`).join('\n');
     navigator.clipboard?.writeText(txt).then(() => toast('Список скопирован'), () => toast('Не вышло скопировать'));
+  };
+  const dl = $('#dlList');
+  if (dl) dl.onclick = () => {
+    const blob = new Blob(['Список покупок · APEX\n\n' + txt], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'spisok-pokupok.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Файл сохранён');
+  };
+  const dm = $('#dlMenu');
+  if (dm) dm.onclick = () => {
+    const lines = S.week.map((day, i) => `День ${i + 1}\n` + day.map(it => {
+      const r = RECIPES.find(x => x.id === it.id);
+      return `  ${MEALS[it.slot]}: ${r ? r.name : '—'} (${r ? Math.round(r.kcal * dayKcal(day)) : 0} ккал)`;
+    }).join('\n')).join('\n\n');
+    const blob = new Blob(['Меню на неделю · APEX\n\n' + lines], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'menu-nedelya.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Меню сохранено');
   };
 }
 
@@ -739,13 +855,14 @@ function setTab(t) {
 }
 
 function setSub(s) {
-  if (!['calc', 'week', 'all', 'fridge'].includes(s)) s = 'calc';
+  if (!['calc', 'week', 'all', 'fridge', 'port'].includes(s)) s = 'calc';
   S.sub = s;
   $$('#foodSub button').forEach(b => b.classList.toggle('on', b.dataset.sub === s));
   $$('.subpanel').forEach(p => p.classList.toggle('on', p.id === 's-' + s));
   if (s === 'week') renderMenu();
   if (s === 'all') renderRecipes();
   if (s === 'fridge') renderFridge();
+  if (s === 'port') renderPort();
   save();
 }
 
@@ -800,7 +917,7 @@ function boot() {
   const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
   document.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p],[data-tag],[data-lite],[data-fridge]');
+    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p],[data-tag],[data-lite],[data-fridge],[data-timer],[data-chk]');
     if (!t) return;
     const d = t.dataset;
     if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
@@ -874,6 +991,24 @@ function boot() {
       save();
       if (S.fridgeGo) renderFridge(); else if ($('#fridgeCount')) $('#fridgeCount').textContent = S.fridge.length ? 'жми «Собрать блюда»' : '0 блюд доступно';
     }
+    if (d.timer) {
+      const sec = +d.timer;
+      const out = $('#timerOut');
+      if (!out) return;
+      clearInterval(window.__tmr);
+      let left = sec;
+      out.classList.remove('done');
+      const tick = () => {
+        const mm = Math.floor(left / 60), ss = left % 60;
+        out.textContent = `осталось ${mm}:${String(ss).padStart(2, '0')}`;
+        if (left-- <= 0) { clearInterval(window.__tmr); out.textContent = 'Время! Проверь готовность'; out.classList.add('done'); toast('Таймер закончен'); }
+      };
+      tick();
+      window.__tmr = setInterval(tick, 1000);
+    }
+    if (d.chk !== undefined) {
+      // checkbox state is native; just persist nothing, visual only
+    }
     if (d.swap) {
       $('#modalHeroImg').src = A(d.swap);
       $$('#modalContent .gallery img').forEach(i => i.classList.toggle('on', i.dataset.swap === d.swap));
@@ -902,6 +1037,18 @@ function boot() {
       S.lite = !S.lite; ls.classList.toggle('on', S.lite); save();
       renderRecipes(true); toast(S.lite ? 'Показываю лёгкие варианты' : 'Обычные варианты');
     };
+  }
+  const pp = $('#pProd');
+  if (pp) {
+    pp.onchange = renderPort;
+    $('#pWeight').addEventListener('input', renderPort);
+    $('#pQuick').addEventListener('click', e => {
+      const b = e.target.closest('[data-quick]');
+      if (!b) return;
+      $('#pWeight').value = b.dataset.quick;
+      renderPort();
+    });
+    renderPort();
   }
   $('#fridgeGo').onclick = () => {
     if (!S.fridge.length) { toast('Отметь продукты'); return; }
