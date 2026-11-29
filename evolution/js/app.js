@@ -8,7 +8,7 @@ let S = {
   sex: 'm', age: 24, h: 178, w: 76, act: 1.55, goal: 'keep',
   likes: ['chicken', 'rice', 'eggs', 'veg', 'cottage'],
   avoid: [], taboo: [], budget: 2, maxTime: 40, meals: 3,
-  mealFilter: 'all', fitOnly: false, sort: 'fit', shown: 12,
+  mealFilter: 'all', fitOnly: false, sort: 'fit', shown: 12, tag: 'all', lite: false, fridge: [], fridgeGo: false,
   q: '', favOnly: false, favs: [], pal: 'midnight', tab: 'food', sub: 'calc',
   week: null, day: 0,
   look: { sleep: 7, water: 2, skin: 1, hair: 0, teeth: 1, spf: 0, posture: 1, clothes: 1 },
@@ -117,6 +117,7 @@ function calcFood() {
 
 /* ---------------- RECIPES ---------------- */
 const MEALS = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' };
+const TAG_NAMES = { all:'Все', home:'Домашнее', fast:'Быстро', budget:'Дёшево', comfort:'Уютное', oven:'Из духовки' };
 
 function recipeScore(r) {
   let s = 0;
@@ -138,6 +139,7 @@ function filteredRecipes() {
   }
   if (S.mealFilter !== 'all') list = list.filter(r => r.meal.includes(S.mealFilter));
   if (S.favOnly) list = list.filter(r => S.favs.includes(r.id));
+  if (S.tag && S.tag !== 'all') list = list.filter(r => (r.tags || []).includes(S.tag));
   const q = (S.q || '').trim().toLowerCase();
   if (q) {
     const byWord = n => n.toLowerCase().includes(q);
@@ -158,12 +160,21 @@ function filteredRecipes() {
   return list.slice().sort(cmp);
 }
 
+const LIGHT_LABEL = 'лёгкий';
+
+function macrosOf(r) {
+  if (S.lite && r.light) return r.light;
+  return { kcal: r.kcal, p: r.p, f: r.f, c: r.c };
+}
+
 function recipeCard(r) {
   const liked = r.k.filter(k => S.likes.includes(k)).slice(0, 2);
   const added = S.week && S.week.some(d => d.some(i => i.id === r.id));
+  const m = macrosOf(r);
   const mealT = targets().kcal / Math.max(3, S.meals);
-  const pf = clamp(Math.round((mealT / r.kcal) * 10) / 10, 0.5, 2.2);
+  const pf = clamp(Math.round((mealT / m.kcal) * 10) / 10, 0.5, 2.2);
   const fav = S.favs.includes(r.id);
+  const alt = r.light ? `<i>${S.lite ? '/' + r.kcal : '/' + r.light.kcal}</i>` : '';
   return `<article class="rec">
     <div class="rec-img">
       <img src="${A(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async">
@@ -172,19 +183,28 @@ function recipeCard(r) {
         ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
         ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
       </div>
-      <span class="rec-kcal">${r.kcal} ккал${pf !== 1 ? ` · ×${pf}` : ''}</span>
+      <span class="rec-kcal" title="${r.light ? `Обычный ${r.kcal} ккал · полегче ${r.light.kcal} ккал` : ''}">${m.kcal}${alt} ккал${pf !== 1 ? ` ·×${pf}` : ''}</span>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${r.id}" aria-label="В избранное">${fav ? '♥' : '♡'}</button>
     </div>
     <div class="rec-body">
       <h4>${r.name}</h4>
       <div class="rec-meta"><span>⏱ ${r.time} мин</span><span>${'₽'.repeat(r.price)}</span><span>${MEALS[r.meal[0]]}</span></div>
-      <div class="rec-macros"><span class="p">Б ${Math.round(r.p * pf)}</span><span>Ж ${Math.round(r.f * pf)}</span><span>У ${Math.round(r.c * pf)}</span></div>
+      <div class="rec-macros"><span class="p">Б ${Math.round(m.p * pf)}</span><span>Ж ${Math.round(m.f * pf)}</span><span>У ${Math.round(m.c * pf)}</span></div>
       <div class="rec-actions">
         <button class="btn-sm primary" data-open="${r.id}">Смотреть фото</button>
         <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}">${added ? '✓ В плане' : '+ В меню'}</button>
       </div>
     </div>
   </article>`;
+}
+
+function renderTagFilter() {
+  const box = $('#tagFilter');
+  if (!box) return;
+  box.innerHTML = Object.keys(TAG_NAMES).map(k => {
+    const n = k === 'all' ? RECIPES.length : RECIPES.filter(r => (r.tags || []).includes(k)).length;
+    return `<button class="chip ${S.tag === k ? 'on' : ''}" data-tag="${k}">${TAG_NAMES[k]} <small>${n}</small></button>`;
+  }).join('');
 }
 
 function renderRecipes(reset) {
@@ -205,8 +225,10 @@ function renderRecipes(reset) {
 function openRecipe(id) {
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
+  S.openId = id;
   const t = targets();
-  const portion = clamp(Math.round((t.kcal / Math.max(3, S.meals) / r.kcal) * 10) / 10, 0.5, 2);
+  const m = macrosOf(r);
+  const portion = clamp(Math.round((t.kcal / Math.max(3, S.meals) / m.kcal) * 10) / 10, 0.5, 2);
   $('#modalHeroImg').src = A(r.img[0]);
   $('#modalHeroImg').alt = r.name;
   const gallery = r.img.map((im, i) =>
@@ -215,13 +237,18 @@ function openRecipe(id) {
   $('#modalContent').innerHTML = `
     <h3 style="font-size:clamp(22px,5.5vw,30px);margin-bottom:6px">${r.name}</h3>
     <p style="color:var(--muted);font-size:14px;margin-bottom:2px">${r.short}</p>
+    ${r.light ? `<div class="vswitch" role="group" aria-label="Вариант блюда">
+      <button class="${S.lite ? '' : 'on'}" data-lite="0">Обычный · ${r.kcal} ккал</button>
+      <button class="${S.lite ? 'on' : ''}" data-lite="1">Полегче · ${r.light.kcal} ккал</button>
+    </div>` : ''}
     <div class="m-stats">
-      <div class="m-stat"><b>${r.kcal}</b><span>ккал</span></div>
-      <div class="m-stat"><b style="color:var(--ok)">${r.p}</b><span>белок</span></div>
-      <div class="m-stat"><b>${r.time}</b><span>мин</span></div>
+      <div class="m-stat"><b>${m.kcal}</b><span>ккал</span></div>
+      <div class="m-stat"><b style="color:var(--ok)">${m.p}</b><span>белок</span></div>
+      <div class="m-stat"><b>${m.f}/${m.c}</b><span>ж/у</span></div>
       <div class="m-stat"><b>${portion}</b><span>порций*</span></div>
     </div>
     ${r.img.length > 1 ? `<div class="gallery">${gallery}</div>` : ''}
+    ${S.lite && r.light ? '<div class="m-tip" style="margin-top:10px"><b>Лёгкий вариант:</b> без масла и сметаны, порция меньше, гарнир — овощи вместо картофеля. Вкус тот же, минус калории.</div>' : ''}
     <div class="m-tip" style="margin-top:0">*Чтобы вписаться в <b>${t.kcal} ккал</b> и ${t.mealP} г белка за приём — умножь всё в рецепте на ${portion}. Это нормально: рецепт — шаблон, а не догма.</div>
     <div class="m-sec"><h5>Ингредиенты</h5>${r.ing.map(([a, b]) => `<div class="ing"><span>${a}</span><span>${b}</span></div>`).join('')}</div>
     <div class="m-sec"><h5>Как готовить</h5><ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
@@ -238,6 +265,54 @@ function openRecipe(id) {
 function closeRecipe() {
   $('#modal').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+/* ---------------- FRIDGE ---------------- */
+function fridgeMatch(r) {
+  const have = new Set(S.fridge);
+  if (!have.size) return null;
+  const keys = [...new Set(r.k)];
+  const miss = keys.filter(k => !have.has(k));
+  const coverage = (keys.length - miss.length) / keys.length;
+  const extra = r.ing.filter(([n]) => {
+    const low = n.toLowerCase();
+    return !keys.some(k => low.includes((FOODS[k] || '').toLowerCase().split(' ')[0]));
+  }).length;
+  return { r, miss, coverage, extra };
+}
+
+function renderFridge() {
+  const box = $('#fridgeChips');
+  if (!box) return;
+  box.innerHTML = Object.entries(FOODS).map(([k, n]) =>
+    `<button class="chip ${S.fridge.includes(k) ? 'on' : ''}" data-fridge="${k}">${n}</button>`).join('');
+  const out = $('#fridgeOut');
+  const cnt = $('#fridgeCount');
+  if (!S.fridge.length) {
+    out.innerHTML = '<div class="empty">Пока пусто. Отметь хотя бы 2–3 продукта.</div>';
+    if (cnt) cnt.textContent = '0 блюд доступно';
+    return;
+  }
+  let list = RECIPES
+    .filter(r => !r.t.some(t => S.taboo.includes(t)))
+    .map(fridgeMatch)
+    .filter(x => x && x.coverage >= 0.5)
+    .sort((a, b) => b.coverage - a.coverage || a.extra - b.extra || a.r.time - b.r.time);
+  const ready = list.filter(x => x.miss.length <= 1);
+  if (cnt) cnt.textContent = `${ready.length} можно почти без покупок · ${list.length} почти готовы`;
+  if (!list.length) {
+    out.innerHTML = '<div class="empty">Из этого набора ничего не собирается. Добавь крупу, яйца или курицу — сразу появятся варианты.</div>';
+    return;
+  }
+  out.innerHTML = list.slice(0, 18).map(x => {
+    const m = macrosOf(x.r);
+    return `<div class="mrow">
+      <img src="${A(x.r.img[0])}" alt="" loading="lazy">
+      <div class="mt"><b>${x.r.name}</b>
+        <span>${m.kcal} ккал · ${x.r.time} мин · ${x.miss.length ? 'докупить: ' + x.miss.map(k => FOODS[k]).join(', ') : 'всё есть'}</span></div>
+      <button class="mx" data-open="${x.r.id}" aria-label="Открыть">↗</button>
+    </div>`;
+  }).join('') + (list.length > 18 ? `<p style="font-size:12px;color:var(--dim);margin-top:10px">Ещё ${list.length - 18} — в разделе «Рецепты».</p>` : '');
 }
 
 /* ---------------- MENU PLAN ---------------- */
@@ -276,7 +351,7 @@ function buildMenu(days = 7) {
   S.week = [];
   for (let d = 0; d < days; d++) {
     const items = buildDay(used);
-    if (used.size > 18) used.clear();
+    if (used.size > days * 3) used.clear();
     S.week.push(items);
   }
   S.day = 0;
@@ -664,12 +739,13 @@ function setTab(t) {
 }
 
 function setSub(s) {
-  if (!['calc', 'week', 'all'].includes(s)) s = 'calc';
+  if (!['calc', 'week', 'all', 'fridge'].includes(s)) s = 'calc';
   S.sub = s;
   $$('#foodSub button').forEach(b => b.classList.toggle('on', b.dataset.sub === s));
   $$('.subpanel').forEach(p => p.classList.toggle('on', p.id === 's-' + s));
   if (s === 'week') renderMenu();
   if (s === 'all') renderRecipes();
+  if (s === 'fridge') renderFridge();
   save();
 }
 
@@ -724,7 +800,7 @@ function boot() {
   const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
   document.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p]');
+    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p],[data-tag],[data-lite],[data-fridge]');
     if (!t) return;
     const d = t.dataset;
     if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
@@ -780,6 +856,24 @@ function boot() {
       else S.look[k] = !S.look[k];
       save(); renderLooks();
     }
+    if (d.tag) {
+      S.tag = d.tag; save();
+      $$('#tagFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.tag === S.tag));
+      renderRecipes(true);
+    }
+    if (d.lite !== undefined) {
+      S.lite = d.lite === '1'; save();
+      if (S.openId) openRecipe(S.openId);
+      renderRecipes();
+    }
+    if (d.fridge) {
+      const k = d.fridge;
+      const i = S.fridge.indexOf(k);
+      i >= 0 ? S.fridge.splice(i, 1) : S.fridge.push(k);
+      t.classList.toggle('on');
+      save();
+      if (S.fridgeGo) renderFridge(); else if ($('#fridgeCount')) $('#fridgeCount').textContent = S.fridge.length ? 'жми «Собрать блюда»' : '0 блюд доступно';
+    }
     if (d.swap) {
       $('#modalHeroImg').src = A(d.swap);
       $$('#modalContent .gallery img').forEach(i => i.classList.toggle('on', i.dataset.swap === d.swap));
@@ -800,6 +894,22 @@ function boot() {
   document.body.addEventListener('click', e => {
     if (e.target.closest('#moreBtn')) { S.shown += 24; renderRecipes(); }
   });
+  renderTagFilter();
+  const ls = $('#liteSwitch');
+  if (ls) {
+    ls.classList.toggle('on', !!S.lite);
+    ls.onclick = () => {
+      S.lite = !S.lite; ls.classList.toggle('on', S.lite); save();
+      renderRecipes(true); toast(S.lite ? 'Показываю лёгкие варианты' : 'Обычные варианты');
+    };
+  }
+  $('#fridgeGo').onclick = () => {
+    if (!S.fridge.length) { toast('Отметь продукты'); return; }
+    S.fridgeGo = true; save(); renderFridge(); toast('Собрал блюда из твоего набора');
+  };
+  $('#fridgeClear').onclick = () => {
+    S.fridge = []; S.fridgeGo = false; save(); renderFridge();
+  };
   $('#sortSel').onchange = e => { S.sort = e.target.value; save(); renderRecipes(true); };
   $('#menuBuild').onclick = () => { buildMenu(7); toast('Меню на 7 дней готово'); };
   $('#menuShuffle').onclick = () => { buildMenu(7); toast('Перемешал'); };
@@ -822,6 +932,7 @@ function boot() {
   renderTracker();
   $('#sortSel').value = S.sort;
   S.shown = 12;
+  if (S.fridgeGo) renderFridge();
   renderFood();
   if (!S.week) buildMenu(7);
   initNav();
