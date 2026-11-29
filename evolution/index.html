@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060a12">
 <title>APEX · еда, тело, внешность</title>
 <meta name="description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю, оценка внешности по фото, тренировки, сон и трекер.">
-<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="stylesheet" href="assets/app.css?v=9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%233d7dff'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%23000'/%3E%3C/svg%3E">
 <meta property="og:title" content="APEX · еда, тело, внешность">
 <meta property="og:description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю и оценка внешности по фото.">
@@ -57,6 +57,7 @@
       <button data-sub="all">Рецепты</button>
       <button data-sub="fridge">Холодильник</button>
       <button data-sub="port">Порция</button>
+      <button data-sub="diary">Дневник</button>
     </div>
 
     <!-- --- calc --- -->
@@ -179,7 +180,14 @@
           <button class="chip" id="favOnly">♥ <small id="favCount">0</small></button>
           <button class="chip cool" id="fitOnly">⚙ Под меня</button>
         </div>
-        <div class="filters" id="tagFilter" style="padding-bottom:10px"></div>
+        <div class="filters" id="tagFilter"></div>
+        <div class="filters" id="seasonChips">
+          <button class="chip on" data-season="all">Сезон: все</button>
+          <button class="chip" data-season="winter">Зима</button>
+          <button class="chip" data-season="spring">Весна</button>
+          <button class="chip" data-season="summer">Лето</button>
+          <button class="chip" data-season="autumn">Осень</button>
+        </div>
         <div class="recipe-sort">
           <label for="sortSel">Сортировка</label>
           <select id="sortSel" class="input">
@@ -215,6 +223,43 @@
           <button class="chip" data-quick="300">300 г</button>
           <button class="chip" data-quick="400">400 г</button>
         </div>
+      </div>
+    </div>
+
+
+    <!-- --- diary --- -->
+    <div class="subpanel" id="s-diary">
+      <div class="card">
+        <div class="card-h"><h3>Дневник за день</h3><span class="hint" id="diaryDate">—</span></div>
+        <div class="dbar">
+          <div class="dring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="dr-bg"/><circle cx="22" cy="22" r="18" class="dr-fg" id="dRing"/></svg><b id="dPct">0%</b></div>
+          <div class="dstats">
+            <div><b id="dKcal">0</b><span>из <i id="dGoal">0</i> ккал</span></div>
+            <div><b id="dProt">0</b><span>белка, г</span></div>
+            <div><b id="dLeft">0</b><span>осталось, ккал</span></div>
+          </div>
+        </div>
+        <div class="macrobars">
+          <div><span>Белки</span><i><b id="dB1"></b></i><em id="dT1">0 г</em></div>
+          <div><span>Жиры</span><i><b id="dB2"></b></i><em id="dT2">0 г</em></div>
+          <div><span>Углеводы</span><i><b id="dB3"></b></i><em id="dT3">0 г</em></div>
+        </div>
+        <div class="dask">
+          <button class="btn" id="dAddPlan">Записать меню дня</button>
+          <button class="btn ghost" id="dScan" style="width:auto;padding:0 14px">📷</button>
+          <button class="btn ghost" id="dPick" style="width:auto;padding:0 14px">+</button>
+        </div>
+        <input type="file" id="dPhoto" accept="image/*" style="display:none">
+        <div id="dPhotoBox"></div>
+        <div id="dPickBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Что съедено</h3><span class="hint" id="dCount">0 записей</span></div>
+        <div id="dList"><div class="empty">Пока пусто. Запиши меню дня или добавь блюдо кнопкой «+».</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Последние 7 дней</h3><span class="hint" id="dAvg">—</span></div>
+        <div class="hchart" id="dChart"></div>
       </div>
     </div>
 
@@ -401,7 +446,28 @@
   </div>
 </div>
 
-<script src="assets/data.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<div class="steps-mode" id="stepMode">
+  <div class="sm-top">
+    <button class="sm-x" id="smClose" aria-label="Выйти">✕</button>
+    <div class="sm-title" id="smTitle">—</div>
+    <div class="sm-count" id="smCount">1/5</div>
+  </div>
+  <div class="sm-prog"><i id="smProg"></i></div>
+  <div class="sm-body">
+    <div class="sm-ing" id="smIng"></div>
+    <div class="sm-step" id="smStep"></div>
+    <div class="sm-timer">
+      <button class="sm-tbtn" id="smTimer">⏱ Таймер</button>
+      <span id="smTimerOut"></span>
+    </div>
+  </div>
+  <div class="sm-nav">
+    <button class="sm-prev" id="smPrev">← Назад</button>
+    <button class="sm-next" id="smNext">Дальше →</button>
+  </div>
+</div>
+
+<script src="assets/data.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
