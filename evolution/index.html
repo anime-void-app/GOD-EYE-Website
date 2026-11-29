@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
 <meta name="theme-color" content="#060a12">
 <title>APEX · еда, тело, внешность</title>
-<meta name="description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю, оценка внешности по фото, тренировки, сон и трекер.">
+<meta name="description" content="Расчёт калорий и БЖУ, 131 блюдо с фото, меню на неделю, оценка внешности по фото, тренировки, сон и трекер.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="APEX">
 <meta name="theme-color" content="#060a12">
-<link rel="stylesheet" href="assets/app.css?v=10">
+<link rel="stylesheet" href="assets/app.css?v=12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%233d7dff'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%23000'/%3E%3C/svg%3E">
 <meta property="og:title" content="APEX · еда, тело, внешность">
-<meta property="og:description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю и оценка внешности по фото.">
+<meta property="og:description" content="Расчёт калорий и БЖУ, 131 блюдо с фото, меню на неделю и оценка внешности по фото.">
 </head>
 <body>
 
@@ -46,11 +46,11 @@
   <!-- ================= VIEW: FOOD ================= -->
   <div class="view on" id="v-food">
     <div class="hero" style="padding-top:22px">
-      <span class="kicker"><i></i> 117 блюд · расчёт · фото</span>
+      <span class="kicker"><i></i> 131 блюдо · расчёт · фото</span>
       <h1>Твоё тело<br>считается <em>здесь</em>.</h1>
       <p>Вес, рост, возраст, цель → калории, БЖУ, меню на неделю с фото и рецептами. Только цифры и действия.</p>
       <div class="strip">
-        <div><b>117</b><span>блюд с фото</span></div>
+        <div><b>131</b><span>блюд с фото</span></div>
         <div><b>7</b><span>дней меню</span></div>
         <div><b>6</b><span>тем</span></div>
         <div><b>0</b><span>воды</span></div>
@@ -159,6 +159,7 @@
         <div style="display:flex;gap:7px;margin-top:12px">
           <button class="btn" id="menuBuild">Собрать на неделю</button>
           <button class="btn ghost" id="menuShuffle" style="width:auto;padding:0 16px">↻</button>
+          <button class="btn ghost" id="shareMenu" style="width:auto;padding:0 14px" title="Поделиться меню">↗</button>
           <button class="btn ghost" id="dlMenu" style="width:auto;padding:0 14px" title="Скачать меню файлом">↓</button>
         </div>
         <details style="margin-top:12px">
@@ -171,7 +172,7 @@
     <!-- --- all recipes --- -->
     <div class="subpanel" id="s-all">
       <div class="card">
-        <div class="card-h"><h3>Блюда с фото</h3><span class="hint" id="recipeCount">117 рецептов</span></div>
+        <div class="card-h"><h3>Блюда с фото</h3><span class="hint" id="recipeCount">131 рецепт</span></div>
         <div class="search">
           <span class="ic">⌕</span>
           <input id="searchInp" type="search" placeholder="Найти: курица, творог, рис…" autocomplete="off">
@@ -432,6 +433,17 @@
       <div class="xp-meta" id="xpMeta"><span>Уровень 1 · 0 XP</span><span>0/6 сегодня</span></div>
       <div class="habits" id="habits" style="margin-top:14px"></div>
     </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Вес и динамика</h3><span class="hint" id="wTrend">—</span></div>
+      <div class="wadd">
+        <input id="wInp" class="input" type="number" step="0.1" min="30" max="250" inputmode="decimal" placeholder="Вес, кг">
+        <button class="btn" id="wAdd">Записать</button>
+      </div>
+      <div class="wchart" id="wChart"><div class="empty">Запиши первый вес — появится график и прогноз.</div></div>
+      <div class="wstats" id="wStats"></div>
+      <p class="wfoot">Прогноз — по среднему темпу за 14 дней. Резкие скачки ±1 кг за день — это вода, а не жир.</p>
+    </div>
   </div>
 
   <footer>
@@ -459,8 +471,10 @@
     </div>
     <div class="modal-body" id="modalBody"><div id="modalContent"></div></div>
     <div class="modal-foot">
-      <button class="mf-btn" data-add-modal="__ID__" id="mfAdd">+ В меню</button>
+      <button class="mf-btn" id="mfSteps">▶ Готовить</button>
+      <button class="mf-btn ghost" data-add-modal="__ID__" id="mfAdd" title="В меню">+</button>
       <button class="mf-btn ghost" id="mfShare" title="Поделиться">↗</button>
+      <button class="mf-btn ghost" id="mfClose" title="Закрыть">✕</button>
     </div>
   </div>
 </div>
@@ -486,8 +500,8 @@
   </div>
 </div>
 
-<script src="assets/data.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="assets/data.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

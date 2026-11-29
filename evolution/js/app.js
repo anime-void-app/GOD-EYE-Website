@@ -14,7 +14,7 @@ let S = {
   look: { sleep: 7, water: 2, skin: 1, hair: 0, teeth: 1, spf: 0, posture: 1, clothes: 1 },
   level: 'gym', days: 3, wtab: 0,
   habits: {}, lastDay: null, xp: 0, streak: 0,
-  diary: {}, taste: {}, season: 'all', shopping: {}
+  diary: {}, taste: {}, season: 'all', shopping: {}, weights: []
 };
 
 function load() {
@@ -190,26 +190,38 @@ function recipeCard(r) {
   const mealT = targets().kcal / Math.max(3, S.meals);
   const pf = clamp(Math.round((mealT / m.kcal) * 10) / 10, 0.5, 2.2);
   const fav = S.favs.includes(r.id);
-  const alt = r.light ? `<i>${S.lite ? '/' + r.kcal : '/' + r.light.kcal}</i>` : '';
-  return `<article class="rec">
+  const alt = r.light ? `<i>/${S.lite ? r.kcal : r.light.kcal}</i>` : '';
+  const badges = [];
+  if (r.goal.includes(S.goal)) badges.push('<span class="rtag goal">под цель</span>');
+  if (r.time <= 15) badges.push('<span class="rtag">⚡ ' + r.time + ' мин</span>');
+  if (liked.length) badges.push('<span class="rtag">❤ вкус</span>');
+  return `<article class="rec" data-rec="${r.id}">
     <div class="rec-img">
       <img src="${TH(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async" width="380" height="285">
-      <div class="rec-tags">
-        <span class="rtag goal">${r.goal.includes(S.goal) ? 'под цель' : MEALS[r.meal[0]]}</span>
-        ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
-        ${liked.length ? '<span class="rtag">❤ вкус</span>' : ''}
-        ${(r.equip && r.equip.length) ? `<span class="rtag det">${r.steps.length} шаг. · полный разбор</span>` : ''}
-      </div>
-      <span class="rec-kcal" title="${r.light ? `Обычный ${r.kcal} ккал · полегче ${r.light.kcal} ккал` : ''}">${m.kcal}${alt} ккал${pf !== 1 ? ` ·×${pf}` : ''}</span>
+      <div class="rec-tags">${badges.slice(0, 2).join('')}</div>
       <button class="fav ${fav ? 'on' : ''}" data-fav="${r.id}" aria-label="В избранное">${fav ? '♥' : '♡'}</button>
     </div>
     <div class="rec-body">
-      <h4>${r.name}</h4>
-      <div class="rec-meta"><span>⏱ ${r.time} мин</span><span>${'₽'.repeat(r.price)}</span><span>${MEALS[r.meal[0]]}</span></div>
-      <div class="rec-macros"><span class="p">Б ${Math.round(m.p * pf)}</span><span>Ж ${Math.round(m.f * pf)}</span><span>У ${Math.round(m.c * pf)}</span></div>
+      <div class="rec-top">
+        <h4 title="${r.name}">${r.name}</h4>
+        <span class="rec-kcal">${m.kcal}${alt}<em>ккал</em></span>
+      </div>
+      <div class="rec-meta">
+        <span>⏱ ${r.time} мин</span>
+        <span>·</span>
+        <span>${'₽'.repeat(r.price)}</span>
+        <span>·</span>
+        <span>${MEALS[r.meal[0]]}</span>
+        ${pf !== 1 ? `<span class="rec-pf">×${pf} порция</span>` : ''}
+      </div>
+      <div class="rec-bars">
+        <span class="p">Б ${Math.round(m.p * pf)}</span>
+        <span>Ж ${Math.round(m.f * pf)}</span>
+        <span>У ${Math.round(m.c * pf)}</span>
+      </div>
       <div class="rec-actions">
-        <button class="btn-sm primary" data-open="${r.id}">Смотреть фото</button>
-        <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}">${added ? '✓ В плане' : '+ В меню'}</button>
+        <button class="btn-sm primary" data-open="${r.id}">Рецепт</button>
+        <button class="btn-sm ${added ? 'added' : ''}" data-add="${r.id}" aria-label="В меню">${added ? '✓ В плане' : '+ В меню'}</button>
       </div>
     </div>
   </article>`;
@@ -326,13 +338,14 @@ function openRecipe(id) {
     ${S.lite && r.light ? '<div class="m-tip" style="margin-top:10px"><b>Лёгкий вариант:</b> без масла и сметаны, гарнир — овощи вместо картофеля, порция меньше. Вкус тот же.</div>' : ''}
 
     <div style="display:flex;gap:8px;margin:16px 0 4px">
-      <button class="btn" data-steps="${r.id}">▶ Готовить по шагам</button>
-      <button class="btn ghost" style="width:auto;padding:0 14px" data-dlog="${r.id}" title="Записать в дневник">✓</button>
+      <button class="btn ghost" data-dlog="${r.id}">✓ Записать в дневник</button>
     </div>
     <div style="height:14px"></div>`;
-  const mfAdd = $('#mfAdd'), mfShare = $('#mfShare');
-  if (mfAdd) { mfAdd.dataset.addModal = r.id; mfAdd.textContent = '+ В меню'; }
+  const mfAdd = $('#mfAdd'), mfShare = $('#mfShare'), mfSteps = $('#mfSteps'), mfClose = $('#mfClose');
+  if (mfAdd) mfAdd.dataset.addModal = r.id;
   if (mfShare) mfShare.dataset.share = r.id;
+  if (mfSteps) mfSteps.dataset.steps = r.id;
+  if (mfClose) mfClose.onclick = closeRecipe;
   $('#modal').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('#modalIn').scrollTop = 0;
@@ -341,6 +354,87 @@ function openRecipe(id) {
 function closeRecipe() {
   $('#modal').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+/* ---------------- WEIGHT TRACKER ---------------- */
+function addWeight(v) {
+  const w = clamp(+v || 0, 30, 250);
+  if (!w) { toast('Введи вес'); return; }
+  if (!S.weights) S.weights = [];
+  const k = todayKey();
+  const i = S.weights.findIndex(x => x.d === k);
+  if (i >= 0) S.weights[i].w = w; else S.weights.push({ d: k, w });
+  S.weights.sort((a, b) => a.d < b.d ? -1 : 1);
+  S.w = w;
+  const wi = $('#weight'); if (wi) wi.value = w;
+  save();
+  renderWeight();
+  renderFood();
+  toast('Вес записан: ' + w + ' кг');
+}
+
+function renderWeight() {
+  const box = $('#wChart');
+  if (!box) return;
+  const arr = (S.weights || []).slice(-30);
+  if (!arr.length) {
+    box.innerHTML = '<div class="empty">Запиши первый вес — появится график и прогноз.</div>';
+    $('#wTrend').textContent = '—';
+    $('#wStats').innerHTML = '';
+    return;
+  }
+  const vals = arr.map(x => x.w);
+  const min = Math.min(...vals) - 1.5, max = Math.max(...vals) + 1.5;
+  const W = 320, H = 120, pad = 8;
+  const x = i => pad + (W - pad * 2) * (arr.length === 1 ? 0.5 : i / (arr.length - 1));
+  const y = v => H - pad - (H - pad * 2) * ((v - min) / (max - min || 1));
+  const pts = arr.map((p, i) => `${x(i).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ');
+  const area = `${pad},${H - pad} ${pts} ${(W - pad).toFixed(1)},${H - pad}`;
+  const goalLine = y(clamp(S.w, min, max));
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="wsvg" preserveAspectRatio="none">
+    <polygon points="${area}" class="warea"></polygon>
+    <polyline points="${pts}" class="wline"></polyline>
+    ${arr.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="${i === arr.length - 1 ? 3.4 : 2}" class="wdot${i === arr.length - 1 ? ' last' : ''}"></circle>`).join('')}
+  </svg>
+  <div class="wlabels"><span>${arr[0].d.slice(5)} · ${arr[0].w} кг</span><span>${arr[arr.length - 1].d.slice(5)} · ${arr[arr.length - 1].w} кг</span></div>`;
+
+  const first = arr[0].w, last = arr[arr.length - 1].w;
+  const delta = +(last - first).toFixed(1);
+  const days = Math.max(1, (new Date(arr[arr.length - 1].d) - new Date(arr[0].d)) / 86400000);
+  const perWeek = +(delta / days * 7).toFixed(2);
+  // средний темп за 14 дней
+  const cut = Date.now() - 14 * 86400000;
+  const recent = arr.filter(p => new Date(p.d).getTime() >= cut);
+  let rate = 0;
+  if (recent.length >= 2) {
+    const d2 = Math.max(1, (new Date(recent[recent.length - 1].d) - new Date(recent[0].d)) / 86400000);
+    rate = (recent[recent.length - 1].w - recent[0].w) / d2 * 7;
+  } else if (recent.length === 1 && arr.length >= 2) {
+    rate = perWeek;
+  }
+  $('#wTrend').textContent = arr.length > 1
+    ? `${delta > 0 ? '+' : ''}${delta} кг · ${rate > 0 ? '+' : ''}${rate.toFixed(2)} кг/нед`
+    : `${last} кг`;
+  const goalK = S.goal === 'gain' ? 0.35 : S.goal === 'cut' ? -0.6 : 0;
+  const target = S.goal === 'gain' ? 'набор' : S.goal === 'cut' ? 'сушка' : 'поддержание';
+  let verdict = 'Мало данных для прогноза — запиши ещё пару замеров.';
+  if (Math.abs(rate) > 0.05) {
+    const dir = rate > 0 ? 'растёшь' : 'худеешь';
+    const ok = S.goal === 'keep' ? Math.abs(rate) < 0.25
+      : S.goal === 'gain' ? rate > 0.1 && rate < 0.6
+        : rate < -0.2 && rate > -0.9;
+    verdict = ok
+      ? `Темп ${dir} ${Math.abs(rate).toFixed(2)} кг/нед — ровно то, что нужно для цели «${target}».`
+      : Math.abs(rate) > (S.goal === 'cut' ? 0.9 : 0.6)
+        ? `Слишком быстро (${rate > 0 ? '+' : ''}${rate.toFixed(2)} кг/нед). Часть — вода и мышцы. Подними калории на 150–200.`
+        : `Медленно для «${target}». ${S.goal === 'cut' ? 'Убери 150–200 ккал или добавь 2000 шагов.' : 'Добавь 200–250 ккал и белка.'}`;
+  }
+  const bmi = +(last / Math.pow(S.h / 100, 2)).toFixed(1);
+  $('#wStats').innerHTML = `
+    <div class="wrow"><span>Сейчас</span><b>${last} кг</b><em>ИМТ ${bmi}</em></div>
+    <div class="wrow"><span>За всё время</span><b>${delta > 0 ? '+' : ''}${delta} кг</b><em>${arr.length} замеров</em></div>
+    <div class="wrow"><span>Темп</span><b>${rate > 0 ? '+' : ''}${rate.toFixed(2)} кг/нед</b><em>цель ${target}</em></div>
+    <div class="wverdict">${verdict}</div>`;
 }
 
 /* ---------------- SHARE & DEEP LINK ---------------- */
@@ -363,7 +457,27 @@ function shareRecipe(id) {
   }
 }
 function openFromUrl() {
-  const id = new URLSearchParams(location.search).get('r');
+  const params = new URLSearchParams(location.search);
+  const m = params.get('m');
+  if (m) {
+    try {
+      const code = decodeURIComponent(escape(atob(decodeURIComponent(m))));
+      const week = code.split('|').map(day => day.split('.').filter(Boolean).map(x => {
+        const [id, slot] = x.split('~');
+        return RECIPES.find(r => r.id === id) ? { id, slot: slot || 'lunch' } : null;
+      }).filter(Boolean));
+      if (week.length && week.some(d => d.length)) {
+        S.week = week;
+        S.day = 0;
+        save();
+        setTab('food'); setSub('week'); renderMenu();
+        setTimeout(() => toast('Открыл меню по ссылке'), 400);
+        if (history.replaceState) history.replaceState(null, '', location.pathname);
+        return;
+      }
+    } catch (e) {}
+  }
+  const id = params.get('r');
   if (!id) return;
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
@@ -840,6 +954,16 @@ function renderShopping() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast('Файл сохранён');
+  };
+  const ms = $('#shareMenu');
+  if (ms) ms.onclick = () => {
+    const code = S.week.map(day => day.map(it => it.id + '~' + it.slot).join('.')).join('|');
+    const url = location.origin + location.pathname + '?m=' + encodeURIComponent(btoa(unescape(encodeURIComponent(code))));
+    const text = `Моё меню на неделю (${S.week.length} дней, ~${Math.round(S.week.reduce((a, d) => a + d.reduce((x, it) => x + (RECIPES.find(r => r.id === it.id)?.kcal || 0), 0), 0) / S.week.length)} ккал/день)`;
+    if (navigator.share) navigator.share({ title: 'Меню на неделю', text, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url)
+      .then(() => toast('Ссылка на меню скопирована'), () => toast('Не вышло скопировать'));
+    else toast(url);
   };
   const dm = $('#dlMenu');
   if (dm) dm.onclick = () => {
@@ -1610,6 +1734,13 @@ function boot() {
       }
     });
     renderDiary();
+  }
+  if ($('#wAdd')) {
+    $('#wAdd').onclick = () => addWeight($('#wInp').value);
+    $('#wInp').addEventListener('keydown', e => { if (e.key === 'Enter') addWeight($('#wInp').value); });
+    const lastW = (S.weights || [])[S.weights.length - 1];
+    if (lastW) $('#wInp').value = lastW.w;
+    renderWeight();
   }
   const pp = $('#pProd');
   if (pp) {
