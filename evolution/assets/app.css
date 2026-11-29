@@ -672,3 +672,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mf-btn.ghost{flex:none;width:52px;background:color-mix(in srgb,var(--card-2) 88%,transparent);
   border:1px solid var(--line);color:var(--ink)}
 .mf-btn:active{transform:scale(.97)}
+
+/* --- v11: история веса --- */
+.wadd{display:flex;gap:7px;margin-bottom:12px}
+.wadd .input{height:46px;font-size:14px;font-weight:800}
+.wadd .btn{width:auto;padding:0 18px;min-height:46px;font-size:13px}
+.wchart{position:relative;margin-bottom:12px}
+.wsvg{width:100%;height:130px;display:block;overflow:visible}
+.warea{fill:color-mix(in srgb,var(--b1) 16%,transparent)}
+.wline{fill:none;stroke:var(--b1);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.wdot{fill:var(--bg-soft);stroke:var(--b1);stroke-width:1.8}
+.wdot.last{fill:var(--b1);stroke:var(--bg-soft);stroke-width:2.4}
+.wlabels{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--dim);margin-top:2px}
+.wstats{display:flex;flex-direction:column;gap:1px}
+.wrow{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:9px;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.wrow:last-of-type{border-bottom:0}
+.wrow span{color:var(--dim);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.wrow b{font-weight:900;letter-spacing:-.02em}
+.wrow em{font-style:normal;font-size:11px;color:var(--muted);font-weight:800}
+.wverdict{margin-top:10px;padding:11px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;
+  background:color-mix(in srgb,var(--b1) 11%,transparent);border:1px solid color-mix(in srgb,var(--b1) 28%,transparent)}
+.wfoot{font-size:11px;color:var(--dim);line-height:1.5;margin-top:10px}
+.modal-foot .mf-btn.ghost{width:48px;font-size:15px;padding:0}

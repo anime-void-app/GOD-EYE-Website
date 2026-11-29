@@ -1,7 +1,7 @@
-const CACHE = 'apex-v10';
+const CACHE = 'apex-v11';
 const CORE = [
   './', './index.html', './manifest.json',
-  './assets/app.css?v=10', './assets/data.js?v=10', './js/app.js?v=10',
+  './assets/app.css?v=11', './assets/data.js?v=11', './js/app.js?v=11',
   './icon-192.png', './icon-512.png'
 ];
 
