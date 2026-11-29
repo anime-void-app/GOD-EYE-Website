@@ -118,6 +118,13 @@ function calcFood() {
 
 /* ---------------- RECIPES ---------------- */
 const MEALS = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' };
+const SYN = {
+  'картошка': ['potato'], 'картошк': ['potato'], 'пюре': ['potato'], 'макароны': ['pasta'], 'паста': ['pasta'],
+  'мясо': ['beef', 'pork', 'chicken', 'mince'], 'куриц': ['chicken'], 'рыб': ['fish', 'salmon', 'white-fish'],
+  'суп': ['soup'], 'салат': ['veg', 'cucumber', 'tomato'], 'завтрак': ['eggs', 'oats', 'cottage'],
+  'быстро': ['fast'], 'дешево': ['budget'], 'дёшево': ['budget'], 'шаурм': ['chicken', 'bread'],
+  'гриб': ['mushroom'], 'сыр': ['cheese'], 'творог': ['cottage']
+};
 const TAG_NAMES = { all:'Все', home:'Домашнее', fast:'Быстро', budget:'Дёшево', comfort:'Уютное', oven:'Из духовки', soup:'Супы', bakery:'Тесто', morning:'На завтрак', slow:'Надолго' };
 
 function recipeScore(r) {
@@ -146,14 +153,20 @@ function filteredRecipes() {
   const q = (S.q || '').trim().toLowerCase();
   if (q) {
     const byWord = n => n.toLowerCase().includes(q);
-    list = list.filter(r =>
-      byWord(r.name) || byWord(r.short) ||
-      r.ing.some(([i]) => byWord(i)) ||
-      r.k.some(k => byWord(FOODS[k] || ''))
-    );
+    list = list.filter(r => {
+      if (byWord(r.name) || byWord(r.short)) return true;
+      if (r.ing.some(([i]) => byWord(i))) return true;
+      if (r.k.some(k => byWord(FOODS[k] || ''))) return true;
+      if ((r.tags || []).some(t => byWord(TAG_NAMES[t] || ''))) return true;
+      if (byWord(MEALS[r.meal[0]] || '')) return true;
+      if (SYN[q] && r.k.some(k => SYN[q].includes(k))) return true;
+      return false;
+    }).map(r => r);
   }
+  const qq = (S.q || '').trim().toLowerCase();
+  const nameHit = r => qq && r.name.toLowerCase().includes(qq) ? 1 : 0;
   const cmp = {
-    fit: (a, b) => recipeScore(b) - recipeScore(a),
+    fit: (a, b) => (nameHit(b) - nameHit(a)) || recipeScore(b) - recipeScore(a),
     fast: (a, b) => a.time - b.time || recipeScore(b) - recipeScore(a),
     kcalAsc: (a, b) => a.kcal - b.kcal,
     kcalDesc: (a, b) => b.kcal - a.kcal,
@@ -180,7 +193,7 @@ function recipeCard(r) {
   const alt = r.light ? `<i>${S.lite ? '/' + r.kcal : '/' + r.light.kcal}</i>` : '';
   return `<article class="rec">
     <div class="rec-img">
-      <img src="${A(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async">
+      <img src="${TH(r.img[0])}" alt="${r.name}" loading="lazy" decoding="async" width="380" height="285">
       <div class="rec-tags">
         <span class="rtag goal">${r.goal.includes(S.goal) ? 'под цель' : MEALS[r.meal[0]]}</span>
         ${r.time <= 15 ? '<span class="rtag">⚡ быстро</span>' : ''}
@@ -211,8 +224,25 @@ function renderTagFilter() {
   }).join('');
 }
 
+function renderCrumbs() {
+  const box = $('#crumbs');
+  if (!box) return;
+  const parts = [];
+  parts.push(`<button class="crumb" data-crumb="clear">${RECIPES.length} блюд</button>`);
+  if (S.mealFilter !== 'all') parts.push(`<button class="crumb" data-crumb="meal">${MEALS[S.mealFilter]}</button>`);
+  if (S.tag !== 'all') parts.push(`<button class="crumb" data-crumb="tag">${TAG_NAMES[S.tag]}</button>`);
+  if (S.season !== 'all') parts.push(`<button class="crumb" data-crumb="season">${SEASONS[S.season].name}</button>`);
+  if (S.favOnly) parts.push('<button class="crumb" data-crumb="fav">избранное</button>');
+  if (S.fitOnly) parts.push('<button class="crumb" data-crumb="fit">под меня</button>');
+  if (S.q) parts.push(`<button class="crumb" data-crumb="q">«${S.q}»</button>`);
+  box.innerHTML = parts.length > 1
+    ? parts.join('<span class="crumb-sep">›</span>') + '<button class="crumb-x" data-crumb="clear">сбросить</button>'
+    : '';
+}
+
 function renderRecipes(reset) {
   const list = filteredRecipes();
+  renderCrumbs();
   if (reset) S.shown = 12;
   $('#recipeCount').textContent = `${list.length} из ${RECIPES.length} рецептов`;
   const shown = list.slice(0, S.shown);
@@ -244,7 +274,7 @@ function openRecipe(id) {
   $('#modalHeroImg').src = A(r.img[0]);
   $('#modalHeroImg').alt = r.name;
   const gallery = r.img.map((im, i) =>
-    `<img src="${A(im)}" data-swap="${im}" class="${i === 0 ? 'on' : ''}" alt="${r.name} фото ${i + 1}" loading="lazy">`
+    `<img src="${TH(im)}" data-swap="${im}" data-full="${A(im)}" class="${i === 0 ? 'on' : ''}" alt="${r.name} фото ${i + 1}" loading="lazy" width="90" height="68">`
   ).join('');
   const ingreds = r.ing.map(([a, b, g], idx) => {
     const weight = g ? `<em>${fmtAmt(a, g, factor)}</em>` : '';
@@ -295,14 +325,14 @@ function openRecipe(id) {
     ${r.pair ? `<div class="m-mini"><b>Подача.</b> ${r.pair}</div>` : ''}
     ${S.lite && r.light ? '<div class="m-tip" style="margin-top:10px"><b>Лёгкий вариант:</b> без масла и сметаны, гарнир — овощи вместо картофеля, порция меньше. Вкус тот же.</div>' : ''}
 
-    <div style="display:flex;gap:8px;margin:16px 0 8px">
+    <div style="display:flex;gap:8px;margin:16px 0 4px">
       <button class="btn" data-steps="${r.id}">▶ Готовить по шагам</button>
       <button class="btn ghost" style="width:auto;padding:0 14px" data-dlog="${r.id}" title="Записать в дневник">✓</button>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn ghost" data-add-modal="${r.id}">+ В меню</button>
-      <button class="btn ghost" style="width:auto;padding:0 16px" data-close>Закрыть</button>
-    </div>`;
+    <div style="height:14px"></div>`;
+  const mfAdd = $('#mfAdd'), mfShare = $('#mfShare');
+  if (mfAdd) { mfAdd.dataset.addModal = r.id; mfAdd.textContent = '+ В меню'; }
+  if (mfShare) mfShare.dataset.share = r.id;
   $('#modal').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('#modalIn').scrollTop = 0;
@@ -311,6 +341,36 @@ function openRecipe(id) {
 function closeRecipe() {
   $('#modal').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+/* ---------------- SHARE & DEEP LINK ---------------- */
+function recipeUrl(id) {
+  return location.origin + location.pathname + '?r=' + encodeURIComponent(id);
+}
+function shareRecipe(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  const m = macrosOf(r);
+  const text = `${r.name} — ${m.kcal} ккал, ${m.p} г белка.\n${r.short}\n\nРецепт целиком:`;
+  const url = recipeUrl(id);
+  if (navigator.share) {
+    navigator.share({ title: r.name, text, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text + ' ' + url)
+      .then(() => toast('Ссылка на блюдо скопирована'), () => toast('Не вышло скопировать'));
+  } else {
+    toast('Ссылка: ' + url);
+  }
+}
+function openFromUrl() {
+  const id = new URLSearchParams(location.search).get('r');
+  if (!id) return;
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  setTab('food');
+  setSub('all');
+  setTimeout(() => openRecipe(id), 60);
+  if (history.replaceState) history.replaceState(null, '', location.pathname);
 }
 
 /* ---------------- PHOTO ESTIMATE ---------------- */
@@ -451,7 +511,7 @@ function renderDiary() {
   $('#dCount').textContent = list.length + ' ' + (list.length === 1 ? 'запись' : list.length < 5 ? 'записи' : 'записей');
   out.innerHTML = list.length ? list.map((x, i) => `
     <div class="mrow di">
-      ${x.img ? `<img src="${A(x.img)}" alt="" loading="lazy">` : '<span class="di-ico">' + (x.kind === 'photo' ? '📷' : '✎') + '</span>'}
+      ${x.img ? `<img src="${TH(x.img)}" alt="" loading="lazy" width="46" height="46">` : '<span class="di-ico">' + (x.kind === 'photo' ? '📷' : '✎') + '</span>'}
       <div class="mt"><b>${x.name}</b><span>${x.gram ? x.gram + ' г · ' : ''}${Math.round(x.kcal)} ккал · Б ${Math.round(x.p)} Ж ${Math.round(x.f)} У ${Math.round(x.c)}</span></div>
       <button class="mx" data-drm="${i}" aria-label="Удалить">✕</button>
     </div>`).join('') : '<div class="empty">Пока пусто. Запиши меню дня или добавь блюдо кнопкой «+».</div>';
@@ -488,7 +548,7 @@ function renderDPick() {
     <div class="dpick-list">${top.map(r => {
       const m = macrosOf(r);
       return `<button class="dp-item" data-dadd="${r.id}">
-        <img src="${A(r.img[0])}" alt="" loading="lazy"><span>${r.name}</span><em>${m.kcal} ккал</em></button>`;
+        <img src="${TH(r.img[0])}" alt="" loading="lazy" width="60" height="60"><span>${r.name}</span><em>${m.kcal} ккал</em></button>`;
     }).join('')}</div>
     <div class="dpick-f"><input id="dCustomName" class="input" placeholder="или своё: что съел">
     <input id="dCustomKcal" class="input" type="number" placeholder="ккал" inputmode="numeric">
@@ -639,7 +699,7 @@ function renderFridge() {
   out.innerHTML = list.slice(0, 18).map(x => {
     const m = macrosOf(x.r);
     return `<div class="mrow">
-      <img src="${A(x.r.img[0])}" alt="" loading="lazy">
+      <img src="${TH(x.r.img[0])}" alt="" loading="lazy" width="60" height="60">
       <div class="mt"><b>${x.r.name}</b>
         <span>${m.kcal} ккал · ${x.r.time} мин · ${x.miss.length ? 'докупить: ' + x.miss.map(k => FOODS[k]).join(', ') : 'всё есть'}</span></div>
       <button class="mx" data-open="${x.r.id}" aria-label="Открыть">↗</button>
@@ -715,7 +775,7 @@ function renderMenu() {
     const pr = Math.round(r.p * f);
     sumK += k; sumP += pr;
     return `<div class="mrow">
-      <img src="${A(r.img[0])}" alt="" loading="lazy">
+      <img src="${TH(r.img[0])}" alt="" loading="lazy" width="60" height="60">
       <div class="mt"><b>${r.name}</b><span>${MEALS[it.slot]} · ${pr} г белка · ×${f}</span></div>
       <span class="mk">${k}</span>
       <button class="mx" data-open="${r.id}" aria-label="Открыть">↗</button>
@@ -865,7 +925,7 @@ function renderMenu() {
     const pr = Math.round(r.p * f);
     sumK += k; sumP += pr;
     return `<div class="mrow">
-      <img src="${A(r.img[0])}" alt="" loading="lazy">
+      <img src="${TH(r.img[0])}" alt="" loading="lazy" width="60" height="60">
       <div class="mt"><b>${r.name}</b><span>${MEALS[it.slot]} · ${pr} г белка · ×${f}</span></div>
       <span class="mk">${k}</span>
       <button class="mx" data-open="${r.id}" aria-label="Открыть">↗</button>
@@ -1188,6 +1248,35 @@ function renderTracker() {
   $('#todayVal').textContent = done;
 }
 
+/* ---------------- SHELL: OFFLINE, INSTALL ---------------- */
+let __deferredPrompt = null;
+function initShell() {
+  const bar = document.createElement('div');
+  bar.className = 'netbar';
+  bar.id = 'netBar';
+  bar.textContent = 'Нет интернета — показываю сохранённое';
+  document.body.appendChild(bar);
+  const updateNet = () => bar.classList.toggle('on', !navigator.onLine);
+  window.addEventListener('online', () => { updateNet(); toast('Снова онлайн'); });
+  window.addEventListener('offline', updateNet);
+  updateNet();
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    __deferredPrompt = e;
+    const b = document.createElement('button');
+    b.className = 'installbtn';
+    b.id = 'installBtn';
+    b.innerHTML = '↓ Установить на телефон';
+    document.body.appendChild(b);
+    b.onclick = () => {
+      b.remove();
+      if (__deferredPrompt) { __deferredPrompt.prompt(); __deferredPrompt = null; }
+    };
+    setTimeout(() => b.classList.add('on'), 1800);
+  });
+}
+
 /* ---------------- VIEWS & TABS ---------------- */
 const TABS = ['food', 'looks', 'body', 'sleep', 'brain', 'track'];
 
@@ -1264,7 +1353,7 @@ function boot() {
   const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
   document.body.addEventListener('click', e => {
-    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p],[data-tag],[data-lite],[data-fridge],[data-timer],[data-chk],[data-steps],[data-dadd],[data-drm],[data-dlog],[data-season],[data-likeswap],[data-shop]');
+    const t = e.target.closest('[data-like],[data-avoid],[data-taboo],[data-goal],[data-budget],[data-time],[data-meals],[data-meal],[data-open],[data-add],[data-rm],[data-h],[data-lvl],[data-days],[data-wtab],[data-look],[data-add-modal],[data-swap],[data-close],[data-fav],[data-day],[data-p],[data-tag],[data-lite],[data-fridge],[data-timer],[data-chk],[data-crumb],[data-q],[data-share],[data-steps],[data-dadd],[data-drm],[data-dlog],[data-season],[data-likeswap],[data-shop]');
     if (!t) return;
     const d = t.dataset;
     if (d.like) { toggleIn(S.likes, d.like); t.classList.toggle('on'); save(); renderRecipes(true); }
@@ -1356,6 +1445,7 @@ function boot() {
     if (d.chk !== undefined) {
       // checkbox state is native; just persist nothing, visual only
     }
+    if (d.share) shareRecipe(d.share);
     if (d.steps) { closeRecipe(); openSteps(d.steps); }
     if (d.dadd) {
       const r = RECIPES.find(x => x.id === d.dadd);
@@ -1394,13 +1484,35 @@ function boot() {
       const meta = $('.shop-meta');
       if (meta) meta.textContent = meta.textContent.replace(/куплено \d+\/\d+/, `куплено ${done}/${rows.length}`);
     }
+    if (d.crumb) {
+      const k = d.crumb;
+      if (k === 'clear') { S.mealFilter = 'all'; S.tag = 'all'; S.season = 'all'; S.favOnly = false; S.fitOnly = false; S.q = ''; const si = $('#searchInp'); if (si) si.value = ''; $('#favOnly') && $('#favOnly').classList.remove('on'); $('#fitOnly') && $('#fitOnly').classList.remove('on'); }
+      if (k === 'meal') S.mealFilter = 'all';
+      if (k === 'tag') S.tag = 'all';
+      if (k === 'season') S.season = 'all';
+      if (k === 'fav') S.favOnly = false;
+      if (k === 'fit') S.fitOnly = false;
+      if (k === 'q') { S.q = ''; const si = $('#searchInp'); if (si) si.value = ''; }
+      $$('#mealFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.meal === S.mealFilter));
+      $$('#tagFilter .chip').forEach(c => c.classList.toggle('on', c.dataset.tag === S.tag));
+      $$('#seasonChips .chip').forEach(c => c.classList.toggle('on', c.dataset.season === S.season));
+      save(); renderRecipes(true);
+    }
+    if (d.q !== undefined) {
+      S.q = d.q; const si = $('#searchInp');
+      if (si) si.value = d.q;
+      save(); renderRecipes(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => renderRecipes(true), 50);
+    }
     if (d.season) {
       S.season = d.season; save();
       $$('#seasonChips .chip').forEach(c => c.classList.toggle('on', c.dataset.season === S.season));
       renderRecipes(true); toast('Сезон: ' + SEASONS[d.season].name);
     }
     if (d.swap) {
-      $('#modalHeroImg').src = A(d.swap);
+      const el = e.target.closest('[data-swap]');
+      $('#modalHeroImg').src = (el && el.dataset.full) || A(d.swap);
       $$('#modalContent .gallery img').forEach(i => i.classList.toggle('on', i.dataset.swap === d.swap));
     }
   });
@@ -1543,6 +1655,8 @@ function boot() {
   if (S.fridgeGo) renderFridge();
   renderFood();
   if (!S.week) buildMenu(7);
+  openFromUrl();
+  initShell();
   initNav();
   setTab(S.tab || 'food');
   setSub(S.sub || 'calc');

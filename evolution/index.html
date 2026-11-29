@@ -6,7 +6,13 @@
 <meta name="theme-color" content="#060a12">
 <title>APEX · еда, тело, внешность</title>
 <meta name="description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю, оценка внешности по фото, тренировки, сон и трекер.">
-<link rel="stylesheet" href="assets/app.css?v=9">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APEX">
+<meta name="theme-color" content="#060a12">
+<link rel="stylesheet" href="assets/app.css?v=10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%233d7dff'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%23000'/%3E%3C/svg%3E">
 <meta property="og:title" content="APEX · еда, тело, внешность">
 <meta property="og:description" content="Расчёт калорий и БЖУ, 117 блюд с фото, меню на неделю и оценка внешности по фото.">
@@ -171,6 +177,14 @@
           <input id="searchInp" type="search" placeholder="Найти: курица, творог, рис…" autocomplete="off">
           <button class="clr" id="searchClr" aria-label="Очистить">✕</button>
         </div>
+        <div class="quickq" id="quickQ">
+          <button class="qq" data-q="картош">картошка</button>
+          <button class="qq" data-q="курица">курица</button>
+          <button class="qq" data-q="шаурма">шаурма</button>
+          <button class="qq" data-q="суп">суп</button>
+          <button class="qq" data-q="творог">творог</button>
+          <button class="qq" data-q="быстро">быстро</button>
+        </div>
         <div class="filters" id="mealFilter">
           <button class="chip on" data-meal="all">Все</button>
           <button class="chip" data-meal="breakfast">Завтрак</button>
@@ -200,6 +214,7 @@
           </select>
           <button class="chip cool litesw" id="liteSwitch" title="Показывать лёгкие варианты блюд">легче</button>
         </div>
+        <div class="crumbs" id="crumbs"></div>
         <div class="recipes" id="recipes"></div>
         <div id="recipeMore"></div>
       </div>
@@ -443,6 +458,10 @@
       <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
     </div>
     <div class="modal-body" id="modalBody"><div id="modalContent"></div></div>
+    <div class="modal-foot">
+      <button class="mf-btn" data-add-modal="__ID__" id="mfAdd">+ В меню</button>
+      <button class="mf-btn ghost" id="mfShare" title="Поделиться">↗</button>
+    </div>
   </div>
 </div>
 
@@ -467,7 +486,12 @@
   </div>
 </div>
 
-<script src="assets/data.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="assets/data.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>
