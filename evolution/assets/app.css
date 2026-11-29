@@ -446,3 +446,74 @@ footer{padding:30px 0 16px;border-top:1px solid var(--line);margin-top:16px;text
   .recipe-sort{flex-wrap:wrap}
   .recipe-sort label{width:100%}
 }
+
+/* --- v7: подробная карточка блюда --- */
+.ing-list{display:flex;flex-direction:column;gap:1px}
+.ing.chk{display:grid;grid-template-columns:20px 1fr auto auto;align-items:center;gap:9px;
+  padding:11px 4px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer;transition:.15s}
+.ing.chk:last-child{border-bottom:0}
+.ing.chk input{appearance:none;width:19px;height:19px;border-radius:6px;border:1.5px solid var(--line-2);
+  background:transparent;cursor:pointer;position:relative;flex:none}
+.ing.chk input:checked{background:linear-gradient(135deg,var(--b2),var(--b1));border-color:transparent}
+.ing.chk input:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:var(--a-ink)}
+.ing.chk input:checked ~ span{text-decoration:line-through;opacity:.5}
+.ing.chk em{font-style:normal;font-weight:850;color:var(--b1);font-size:13px;white-space:nowrap}
+.ing.chk u{text-decoration:none;color:var(--dim);font-size:11.5px;white-space:nowrap}
+.steps.big{padding-left:0;list-style:none;counter-reset:s}
+.steps.big li{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start}
+.steps.big li i{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  font-size:11.5px;font-weight:900;font-style:normal;
+  background:linear-gradient(135deg,var(--b2),var(--b1));color:var(--a-ink)}
+.steps.big li div{font-size:13.5px;line-height:1.55;color:var(--ink);padding-top:3px}
+.eq-list{display:flex;flex-wrap:wrap;gap:6px}
+.eq-list span{font-size:12px;font-weight:800;padding:7px 11px;border-radius:100px;
+  background:color-mix(in srgb,var(--card-2) 88%,transparent);border:1px solid var(--line);color:var(--muted)}
+.portion-box{border:1px solid var(--line);border-radius:16px;padding:13px;background:color-mix(in srgb,var(--card-2) 70%,transparent)}
+.pb-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:7px}
+.pb-row span{color:var(--dim)}
+.pb-row b{font-weight:850;letter-spacing:-.01em;text-align:right}
+.pb-scale{position:relative;height:30px;border-radius:9px;background:color-mix(in srgb,var(--line) 60%,transparent);
+  overflow:hidden;margin:10px 0 8px}
+.pb-scale i{position:absolute;inset:0;border-radius:9px;background:linear-gradient(90deg,var(--b1),var(--b2))}
+.pb-scale span{position:absolute;right:10px;top:6px;font-size:11.5px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pb-note{font-size:12px;color:var(--muted);line-height:1.45}
+.m-warn{border:1px solid rgba(var(--glow),.35);background:color-mix(in srgb,var(--b1) 12%,transparent);
+  border-radius:14px;padding:12px 13px;font-size:13px;line-height:1.5;margin:12px 0;color:var(--ink)}
+.m-warn b{color:var(--b1)}
+.m-mini{font-size:12.5px;color:var(--muted);line-height:1.55;padding:8px 0;border-bottom:1px solid var(--line)}
+.m-mini:last-child{border-bottom:0}
+.m-mini b{color:var(--ink)}
+.timer-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.timer-btn{font-size:12.5px;font-weight:850;padding:11px 15px;border-radius:12px;min-height:42px;
+  border:1px solid var(--line-2);background:color-mix(in srgb,var(--card-2) 85%,transparent);color:var(--ink)}
+.timer-btn:active{transform:scale(.97)}
+.timer-out{font-size:13px;font-weight:900;color:var(--b1);letter-spacing:-.01em}
+.timer-out.done{color:var(--ok)}
+.hint-inline{font-size:10.5px;text-transform:none;letter-spacing:0;color:var(--dim);font-weight:700}
+@media(max-width:400px){
+  .ing.chk{grid-template-columns:20px 1fr auto;font-size:12.5px}
+  .ing.chk u{display:none}
+}
+
+/* --- v7: калькулятор порции --- */
+.lead-sm{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--dim)}
+.portion-out .pbig{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.portion-out .pbig b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1;
+  background:linear-gradient(135deg,var(--b2),var(--b1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.portion-out .pbig span{font-size:12.5px;color:var(--dim);font-weight:800}
+.pbar{height:9px;border-radius:100px;background:color-mix(in srgb,var(--line) 65%,transparent);overflow:hidden;margin-bottom:12px}
+.pbar i{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,var(--b1),var(--b2))}
+.prow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.prow:last-of-type{border-bottom:0}
+.prow span{color:var(--dim);flex:1}
+.prow b{font-weight:900}
+.prow .pd{flex:none;font-size:11px;color:var(--dim);font-weight:800}
+.pnote{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px;padding:11px 12px;border-radius:12px;
+  background:color-mix(in srgb,var(--card-2) 75%,transparent);border:1px solid var(--line)}
+@media(max-width:380px){.grid2{grid-template-columns:1fr}}
+.rtag.det{background:color-mix(in srgb,var(--b1) 16%,rgba(0,0,0,.4));color:var(--b1);
+  border-color:color-mix(in srgb,var(--b1) 35%,transparent);font-weight:850}
