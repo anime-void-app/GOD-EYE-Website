@@ -64,6 +64,55 @@
               radial-gradient(80% 70% at 5% 10%,rgba(111,139,255,.10),transparent 60%);
 }
 
+/* ---- светлые варианты тем ---- */
+[data-mode="light"][data-pal="midnight"]{
+  --bg:#f4f6fb; --bg-soft:#e9eef8; --card:#ffffff; --card-2:#f1f5fd;
+  --line:rgba(18,32,64,.11); --line-2:rgba(18,32,64,.22);
+  --ink:#0b1226; --muted:#56637c; --dim:#7b879c;
+  --a1:#2f5bff; --a2:#6a8bff; --a-ink:#fff;
+  --b1:#1f4fd0; --b2:#4a90e2; --glow:47,91,255;
+  --hero-grad:radial-gradient(120% 90% at 85% -15%,rgba(47,91,255,.14),transparent 62%),
+              radial-gradient(80% 70% at 5% 10%,rgba(111,139,255,.09),transparent 60%);
+}
+[data-mode="light"][data-pal="violet"]{
+  --bg:#f7f5ff; --bg-soft:#efeaff; --card:#ffffff; --card-2:#f5f1ff;
+  --line:rgba(52,26,110,.12); --line-2:rgba(52,26,110,.24);
+  --ink:#180d33; --muted:#5f5182; --dim:#8479a6;
+  --a1:#6b3ff0; --a2:#9a7bff; --a-ink:#fff;
+  --b1:#b03fd4; --b2:#8f6bff; --glow:107,63,240;
+  --hero-grad:radial-gradient(120% 90% at 85% -15%,rgba(107,63,240,.16),transparent 62%),
+              radial-gradient(80% 70% at 5% 10%,rgba(176,63,212,.09),transparent 60%);
+}
+[data-mode="light"][data-pal="ice"]{
+  --bg:#f2f9ff; --bg-soft:#e6f2fd; --card:#ffffff; --card-2:#eef7ff;
+  --line:rgba(10,48,80,.12); --line-2:rgba(10,48,80,.24);
+  --ink:#052033; --muted:#4c6a85; --dim:#7791a8;
+  --a1:#0b7fd4; --a2:#3aa8f0; --a-ink:#fff;
+  --b1:#0f6fa8; --b2:#38b6e8; --glow:11,127,212;
+  --hero-grad:radial-gradient(120% 90% at 85% -15%,rgba(11,127,212,.16),transparent 62%),
+              radial-gradient(80% 70% at 5% 10%,rgba(56,182,232,.10),transparent 60%);
+}
+[data-mode="light"][data-pal="rose"]{
+  --bg:#fef5f9; --bg-soft:#fdeaf3; --card:#ffffff; --card-2:#fef0f6;
+  --line:rgba(96,16,48,.12); --line-2:rgba(96,16,48,.24);
+  --ink:#2a0518; --muted:#7d4d64; --dim:#a3768b;
+  --a1:#d61f68; --a2:#f2588f; --a-ink:#fff;
+  --b1:#7b3fd4; --b2:#c85a9e; --glow:214,31,104;
+  --hero-grad:radial-gradient(120% 90% at 85% -15%,rgba(214,31,104,.15),transparent 62%),
+              radial-gradient(80% 70% at 5% 10%,rgba(123,63,212,.08),transparent 60%);
+}
+[data-mode="light"][data-pal="graphite"]{
+  --bg:#f4f4f6; --bg-soft:#ececee; --card:#ffffff; --card-2:#f2f2f5;
+  --line:rgba(0,0,0,.10); --line-2:rgba(0,0,0,.20);
+  --ink:#111114; --muted:#5d5d66; --dim:#82828c;
+  --a1:#3a3a44; --a2:#5c5c6b; --a-ink:#fff;
+  --b1:#4a5568; --b2:#8c97a8; --glow:90,100,120;
+  --hero-grad:radial-gradient(120% 90% at 85% -15%,rgba(60,60,70,.10),transparent 62%);
+}
+[data-mode="light"] .top{background:rgba(255,255,255,.82)}
+[data-mode="light"] .rec-img::after{background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 40%,transparent 74%,rgba(0,0,0,.16) 100%)}
+[data-mode="light"] .netbar{background:#ffe4e9;color:#8a1c34}
+[data-mode="light"] .steps-mode{background:var(--bg)}
 [data-pal="paper"] .top{background:rgba(246,247,251,.86)}
 [data-pal="paper"] .rtag,[data-pal="paper"] .rec-kcal{background:rgba(255,255,255,.9);color:#12182a;border-color:rgba(20,30,60,.18)}
 [data-pal="paper"] .fav{background:rgba(255,255,255,.9);color:#12182a;border-color:rgba(20,30,60,.18)}
@@ -716,3 +765,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   background:color-mix(in srgb,var(--b1) 11%,transparent);border:1px solid color-mix(in srgb,var(--b1) 28%,transparent)}
 .wfoot{font-size:11px;color:var(--dim);line-height:1.5;margin-top:10px}
 .modal-foot .mf-btn.ghost{width:48px;font-size:15px;padding:0}
+
+/* --- v13: переключатель светлая/тёмная/авто --- */
+.modeSw{display:flex;gap:2px;padding:2px;border-radius:100px;margin-left:4px;
+  background:color-mix(in srgb,var(--card-2) 85%,transparent);border:1px solid var(--line)}
+.modeSw button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+  color:var(--dim);line-height:1;transition:.15s}
+.modeSw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18)}
+@media(max-width:430px){.modeSw{margin-left:0}.modeSw button{width:22px;height:22px;font-size:11px}}
