@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060a12">
 <title>APEX · еда, тело, внешность</title>
 <meta name="description" content="Расчёт калорий и БЖУ, 60 рецептов с фото, меню на неделю, оценка внешности по фото, тренировки, сон и трекер.">
-<link rel="stylesheet" href="assets/app.css?v=5">
+<link rel="stylesheet" href="assets/app.css?v=6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='28' fill='%233d7dff'/%3E%3Cpath d='M50 20 L68 50 L50 80 L32 50 Z' fill='%23000'/%3E%3C/svg%3E">
 <meta property="og:title" content="APEX · еда, тело, внешность">
 <meta property="og:description" content="Расчёт калорий и БЖУ, 60 рецептов с фото, меню на неделю и оценка внешности по фото.">
@@ -44,7 +44,7 @@
       <h1>Твоё тело<br>считается <em>здесь</em>.</h1>
       <p>Вес, рост, возраст, цель → калории, БЖУ, меню на неделю с фото и рецептами. Только цифры и действия.</p>
       <div class="strip">
-        <div><b>60</b><span>блюд с фото</span></div>
+        <div><b>92</b><span>блюда с фото</span></div>
         <div><b>7</b><span>дней меню</span></div>
         <div><b>6</b><span>тем</span></div>
         <div><b>0</b><span>воды</span></div>
@@ -55,6 +55,7 @@
       <button data-sub="calc" class="on">Расчёт</button>
       <button data-sub="week">Меню</button>
       <button data-sub="all">Рецепты</button>
+      <button data-sub="fridge">Холодильник</button>
     </div>
 
     <!-- --- calc --- -->
@@ -161,7 +162,7 @@
     <!-- --- all recipes --- -->
     <div class="subpanel" id="s-all">
       <div class="card">
-        <div class="card-h"><h3>Блюда с фото</h3><span class="hint" id="recipeCount">60 рецептов</span></div>
+        <div class="card-h"><h3>Блюда с фото</h3><span class="hint" id="recipeCount">92 рецепта</span></div>
         <div class="search">
           <span class="ic">⌕</span>
           <input id="searchInp" type="search" placeholder="Найти: курица, творог, рис…" autocomplete="off">
@@ -176,6 +177,7 @@
           <button class="chip" id="favOnly">♥ <small id="favCount">0</small></button>
           <button class="chip cool" id="fitOnly">⚙ Под меня</button>
         </div>
+        <div class="filters" id="tagFilter" style="padding-bottom:10px"></div>
         <div class="recipe-sort">
           <label for="sortSel">Сортировка</label>
           <select id="sortSel" class="input">
@@ -186,9 +188,24 @@
             <option value="prot">Больше белка</option>
             <option value="cheap">Дешевле</option>
           </select>
+          <button class="chip cool litesw" id="liteSwitch" title="Показывать лёгкие варианты блюд">легче</button>
         </div>
         <div class="recipes" id="recipes"></div>
         <div id="recipeMore"></div>
+      </div>
+    </div>
+
+    <!-- --- fridge --- -->
+    <div class="subpanel" id="s-fridge">
+      <div class="card">
+        <div class="card-h"><h3>Что есть в холодильнике</h3><span class="hint" id="fridgeCount">0 блюд доступно</span></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5">Отметь продукты, которые уже есть. Дальше — жми <b>«Собрать»</b>: покажу блюда, которые можно приготовить почти без покупок, и что докупить (1–2 позиции).</p>
+        <div class="filters" id="fridgeChips" style="flex-wrap:wrap;overflow:visible;padding:0;margin:0 0 10px"></div>
+        <div style="display:flex;gap:7px;margin-bottom:12px">
+          <button class="btn" id="fridgeGo">Собрать блюда</button>
+          <button class="btn ghost" id="fridgeClear" style="width:auto;padding:0 16px">Сброс</button>
+        </div>
+        <div id="fridgeOut"><div class="empty">Пока пусто. Отметь хотя бы 2–3 продукта.</div></div>
       </div>
     </div>
   </div>
@@ -361,7 +378,7 @@
   </div>
 </div>
 
-<script src="assets/data.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="assets/data.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
