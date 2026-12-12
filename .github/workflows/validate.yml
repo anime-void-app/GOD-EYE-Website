@@ -1,0 +1,44 @@
+name: Validate GOD EYE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check megaprobe.js
+          node --check worker.js
+      - name: Check required MegaProbe routes and UI hooks
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('megaprobe.js', 'utf8');
+          const worker = fs.readFileSync('worker.js', 'utf8');
+          const checks = [
+            [html.includes('data-view="megaprobe"'), 'MegaProbe view exists'],
+            [html.includes('href="#/megaprobe"'), 'MegaProbe navigation exists'],
+            [html.includes('megaprobe.js?v=7.2.0'), 'MegaProbe module is loaded'],
+            [js.includes('/api/megaprobe/scan'), 'scan API is wired'],
+            [js.includes('/api/megaprobe/analyze'), 'AI API is wired'],
+            [worker.includes('/api/megaprobe/scan'), 'Worker scan route exists'],
+            [worker.includes('/api/megaprobe/analyze'), 'Worker AI route exists']
+          ];
+          for (const [ok, label] of checks) {
+            if (!ok) throw new Error('FAIL: ' + label);
+            console.log('PASS: ' + label);
+          }
+          NODE

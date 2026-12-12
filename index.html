@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', paint);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+SC:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&family=Noto+Sans+Runic&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="megaprobe.css?v=7.1.0">
+<link rel="stylesheet" href="megaprobe.css?v=7.2.0">
 <link rel="stylesheet" href="vendor/leaflet.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'">
 <style>
 /* ═══════════════════════════════════════════════════════════════
@@ -2906,61 +2906,92 @@ body.nav-open .nav-scrim {
         <div class="vh"><div>
           <div class="vh-idx">§ MP · MULTI-SOURCE INTELLIGENCE</div>
           <h2 class="vh-title">MEGAPROBE<small>Многоуровневый анализ открытых источников</small></h2>
-          <p class="vh-desc">Проверка доменов, компаний, организаций и публичных брендов. Источники, доказательства, граф и экспорт отчёта.</p>
+          <p class="vh-desc">Сбор публичных свидетельств, проверка источников, аналитический отчёт ИИ и граф связей для компаний, организаций, брендов и доменов.</p>
         </div></div>
         <div class="mp-shell">
           <div class="panel mp-hero">
-            <div class="mp-kicker">GOD EYE · INTELLIGENCE MODULE 01</div>
+            <div class="mp-kicker">GOD EYE · INTELLIGENCE MODULE 01 · v7.2</div>
             <div class="mp-title">MEGA PROBE</div>
-            <p class="mp-lead">Итеративный OSINT-процесс: собрать публичные свидетельства, проверить их независимыми источниками и показать, что подтверждено, а что остаётся гипотезой.</p>
+            <p class="mp-lead">Рабочий цикл: сбор открытых данных → проверка первоисточников → сопоставление независимых свидетельств → аналитический отчёт с цитатами и экспортом.</p>
           </div>
           <div class="mp-grid">
             <div class="panel mp-panel">
-              <div class="panel-h">Цель исследования<small>организация · бренд · домен</small></div>
+              <div class="panel-h">Цель исследования<small>компания · организация · бренд · домен</small></div>
               <label class="mp-field"><span>Тип объекта</span>
                 <select class="select" id="mp-kind">
                   <option value="auto">Автоопределение</option>
                   <option value="domain">Домен / цифровой актив</option>
                   <option value="organization">Компания / организация</option>
-                  <option value="brand">Публичный бренд / аккаунт организации</option>
+                  <option value="brand">Публичный бренд</option>
                 </select>
               </label>
               <label class="mp-field"><span>Название или домен</span>
-                <input class="input mono" id="mp-target" maxlength="180" autocomplete="off" placeholder="example.org · название компании · бренд">
+                <input class="input mono" id="mp-target" maxlength="253" autocomplete="off" placeholder="example.org · название компании · бренд">
+              </label>
+              <label class="mp-scope-check">
+                <input type="checkbox" id="mp-scope-confirm">
+                <span>Подтверждаю, что цель исследования — организация, компания или публичный бренд, а не частное лицо.</span>
               </label>
               <div class="mp-actions">
-                <button class="btn btn-primary" id="mp-run" type="button">Запустить MegaProbe</button>
-                <button class="btn" id="mp-copy-prompt" type="button">Копировать инструкцию</button>
-                <button class="btn" id="mp-export" type="button" disabled>Экспорт отчёта .md</button>
-                <button class="btn btn-ghost" id="mp-copy-report" type="button">Копировать отчёт</button>
+                <button class="btn btn-primary" id="mp-run" type="button">Запустить сбор</button>
+                <button class="btn" id="mp-analyze" type="button">ИИ-анализ + веб-поиск</button>
+                <button class="btn" id="mp-save" type="button" disabled>Сохранить</button>
+                <button class="btn btn-ghost" id="mp-copy-prompt" type="button">Копировать инструкцию</button>
                 <button class="btn btn-ghost" id="mp-clear" type="button">Очистить</button>
               </div>
-              <div class="mp-status" id="mp-status" aria-live="polite">Ожидает цель. Сетевые запросы запускаются только после нажатия кнопки.</div>
+              <div class="mp-status" id="mp-status" aria-live="polite">Ожидает цель. Автоматический сбор запускается только после нажатия кнопки.</div>
             </div>
             <aside class="panel mp-panel">
-              <div class="panel-h">Контур исследования<small>scope & source policy</small></div>
+              <div class="panel-h">Серверный контур<small>Cloudflare Worker · private API</small></div>
+              <label class="mp-field"><span>URL MegaProbe API</span>
+                <input class="input mono" id="mp-worker-url" type="url" autocomplete="url" placeholder="https://godeye-megaprobe-api.example.workers.dev">
+              </label>
+              <label class="mp-field"><span>Access token для ИИ</span>
+                <input class="input mono" id="mp-access-token" type="password" autocomplete="off" placeholder="Токен хранится только в этой сессии">
+              </label>
+              <div class="mp-actions"><button class="btn btn-sm" id="mp-connect" type="button">Проверить сервер</button></div>
               <div class="mp-scope">
-                <div class="mp-scope-item"><i></i><span>Официальные реестры и корпоративные каталоги</span></div>
-                <div class="mp-scope-item"><i></i><span>RDAP, DNS и Certificate Transparency</span></div>
-                <div class="mp-scope-item"><i></i><span>Публичные новости и энциклопедические данные</span></div>
-                <div class="mp-scope-item"><i></i><span>Публичные страницы организаций и брендов</span></div>
-                <div class="mp-scope-item"><i></i><span>Сверка источников, даты получения и исходные ссылки</span></div>
+                <div class="mp-scope-item"><i></i><span>RDAP, DNS, Certificate Transparency и Wayback</span></div>
+                <div class="mp-scope-item"><i></i><span>GDELT, Wikidata, GLEIF и OpenCorporates</span></div>
+                <div class="mp-scope-item"><i></i><span>OTX, URLScan, VirusTotal и Shodan при наличии серверных ключей</span></div>
+                <div class="mp-scope-item"><i></i><span>OpenAI Responses API с веб-поиском для синтеза отчёта</span></div>
               </div>
-              <div class="mp-score-row"><span class="muted">Уверенность / покрытие источниками</span><b class="mp-score mono" id="mp-score">0%</b></div>
-              <p class="mp-disclaimer">Индекс покрытия — эвристика количества независимых источников, а не доказательство связи или совпадения личности. Запросы отправляются выбранным публичным сервисам.</p>
+              <p class="mp-disclaimer">API-ключ OpenAI хранится в Cloudflare Worker, а не в браузере или GitHub. Access token вводится отдельно и хранится только в sessionStorage. Если Worker не настроен, сбор запускается напрямую из браузера, но часть API может блокировать CORS.</p>
             </aside>
           </div>
+          <div class="mp-metrics">
+            <div class="mp-metric"><span>Источники</span><b id="mp-metric-sources">0/0</b></div>
+            <div class="mp-metric"><span>Свидетельства</span><b id="mp-metric-evidence">0</b></div>
+            <div class="mp-metric"><span>Покрытие</span><b id="mp-metric-coverage">0%</b></div>
+            <div class="mp-metric"><span>Ошибки API</span><b id="mp-metric-errors">0</b></div>
+          </div>
           <div class="panel mp-panel">
-            <div class="panel-h">Найденные публичные свидетельства<small>source evidence</small></div>
+            <div class="panel-h">Публичные свидетельства<small>evidence collection · source status · raw data</small></div>
             <div class="mp-results" id="mp-results"><p class="muted">Запусти проверку, чтобы получить результаты.</p></div>
           </div>
           <div class="mp-bottom">
             <div class="panel mp-panel">
-              <div class="panel-h">Граф связей<small>цель → источник → свидетельство</small></div>
-              <div class="mp-graph" id="mp-graph"><div class="muted">Граф появится после проверки.</div></div>
+              <div class="panel-h">Граф связей<small>цель → источник → свидетельства</small></div>
+              <div class="mp-graph" id="mp-graph"><div class="muted">Граф появится после сбора данных.</div></div>
             </div>
             <div class="panel mp-panel">
-              <div class="panel-h">Отчёт MegaProbe<small>структурированный результат</small></div>
+              <div class="panel-h"><span id="mp-ai-model">AI ANALYSIS</span><small>аналитический синтез и веб-проверка</small></div>
+              <pre class="mp-ai-report" id="mp-ai-report">ИИ-анализ появится после настройки Worker, серверного OPENAI_API_KEY и access token.</pre>
+              <div class="mp-ai-citations" id="mp-ai-citations"><span class="muted">Источники веб-поиска появятся после ИИ-анализа.</span></div>
+            </div>
+          </div>
+          <div class="mp-bottom">
+            <div class="panel mp-panel">
+              <div class="panel-h">Локальная история<small>последние исследования в этом браузере</small></div>
+              <div class="mp-history" id="mp-history"><p class="muted">Сохранённых исследований пока нет.</p></div>
+            </div>
+            <div class="panel mp-panel">
+              <div class="panel-h">Экспорт и отчёт<small>Markdown · JSON · исходные свидетельства</small></div>
+              <div class="mp-actions">
+                <button class="btn btn-sm" id="mp-export" type="button" disabled>Экспорт .md</button>
+                <button class="btn btn-sm" id="mp-export-json" type="button" disabled>Экспорт .json</button>
+                <button class="btn btn-sm" id="mp-copy-report" type="button" disabled>Копировать отчёт</button>
+              </div>
               <pre class="mp-report" id="mp-report">Отчёт будет сформирован после проверки.</pre>
             </div>
           </div>
@@ -3421,7 +3452,7 @@ body.nav-open .nav-scrim {
 'use strict';
 
 const GE = window.GE = window.GE || {};
-GE.VERSION = '7.1.0';
+GE.VERSION = '7.2.0';
 
 /* ─────────── Утилиты ─────────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -19919,6 +19950,6 @@ else wireProLab();
 <script src="case-studio.js?v=7.0.0"></script>
 <script src="ops-suite.js?v=7.0.0"></script>
 <script src="nexus-v7.js?v=7.0.0"></script>
-<script src="megaprobe.js?v=7.1.0"></script>
+<script src="megaprobe.js?v=7.2.0"></script>
 </body>
 </html>
