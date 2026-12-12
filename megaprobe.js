@@ -46,7 +46,7 @@ async function getJSON(url, parentSignal) {
 }
 function ev(label, value, url) { return { label: clean(label), value: clean(value), url: href(url || '') }; }
 function src(name, host, items, note, raw) {
-  return { name, host, items: (items || []).filter(x => x && (x.value || x.url)), note: note || '', raw: raw || null };
+  return { name, host, items: (items || []).filter(x => x && (x.value || x.url)), note: note || '', raw: raw || null, retrievedAt: new Date().toISOString() };
 }
 function date(v) { if (!v) return ''; const d = new Date(v); return Number.isNaN(d.getTime()) ? String(v) : d.toISOString().slice(0, 10); }
 function searchLinks(target, kind) {
@@ -148,13 +148,15 @@ function report() {
     '- **Тип:** ' + (state.kind || '—'),
     '- **Уверенность / покрытие:** ' + state.score + '% (эвристика покрытия источниками, не оценка личности)',
     '- **Время сбора:** ' + (state.startedAt || '—'), '', '## Найденные сущности'];
-  const all = state.results.flatMap(x => x.items);
+  const all = state.results.filter(x => x.host !== 'manual-search').flatMap(x => x.items);
   if (!all.length) lines.push('- Подтверждённых элементов не получено.');
   all.forEach(x => lines.push('- ' + x.label + ': ' + x.value + (x.url ? ' — ' + x.url : '')));
   lines.push('', '## Граф связей');
   state.results.filter(x => x.items.length && x.host !== 'manual-search').forEach(x => lines.push('- ' + state.target + ' → ' + x.name + ' (' + x.host + ') → ' + x.items.length + ' элементов'));
   lines.push('', '## Источники');
-  state.results.forEach(x => lines.push('- ' + x.name + ' [' + x.host + ']: ' + (x.items.length ? x.items.length + ' элементов' : x.note)));
+  state.results.forEach(x => lines.push('- ' + x.name + ' [' + x.host + '] · ' + (x.retrievedAt || 'время не указано') + ': ' + (x.items.length ? x.items.length + ' элементов' : x.note)));
+  lines.push('', '## Сырые данные');
+  state.results.filter(x => x.raw).forEach(x => lines.push('', '### ' + x.name, '', String.fromCharCode(96).repeat(3) + 'json', JSON.stringify(x.raw, null, 2).slice(0, 5000), String.fromCharCode(96).repeat(3)));
   lines.push('', '## Ограничения', '- Использованы только публичные источники.', '- Отсутствие результата не доказывает отсутствие сущности.', '- Совпадение названий не доказывает связь.');
   return lines.join('\n');
 }
@@ -189,7 +191,7 @@ function render() {
   });
   out.textContent = state.results.length ? report() : 'Отчёт будет сформирован после проверки.';
   $('mp-score').textContent = state.score + '%';
-  $('mp-export').disabled = !state.results.some(x => x.items.length);
+  $('mp-export').disabled = !state.results.some(x => x.items.length && x.host !== 'manual-search');
 }
 async function run() {
   const target = clean($('mp-target').value);
