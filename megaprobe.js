@@ -321,6 +321,9 @@ function reportMarkdown() {
   lines.push('', '## Источники');
   state.results.forEach(x => lines.push('- ' + x.name + ' [' + x.host + '] · ' +
     (x.retrievedAt || 'время не указано') + ' · ' + x.status + ': ' + (x.note || '')));
+  const fence = String.fromCharCode(96).repeat(3);
+  lines.push('', '## Сырые данные');
+  collected.filter(x => x.raw).forEach(x => lines.push('', '### ' + x.name, '', fence + 'json', JSON.stringify(x.raw, null, 2).slice(0, 6000), fence));
   if (state.analysis) lines.push('', '## ИИ-анализ', '', state.analysis);
   if (state.citations.length) {
     lines.push('', '## Источники ИИ-поиска');
@@ -366,7 +369,7 @@ function renderHistory() {
   });
 }
 function persistHistory() {
-  try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 12))); }
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 12))); }
   catch (_) { /* storage may be disabled */ }
 }
 function saveHistory() {
@@ -527,7 +530,7 @@ function init() {
   if ($('mp-worker-url')) $('mp-worker-url').value = savedBase;
   if ($('mp-access-token')) $('mp-access-token').value = savedToken;
   try {
-    const history = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+    const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
     state.history = Array.isArray(history) ? history : [];
   } catch (_) { state.history = []; }
   $('mp-worker-url').addEventListener('change', () => {
