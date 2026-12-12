@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', paint);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+SC:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&family=Noto+Sans+Runic&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="megaprobe.css?v=7.1.0">
 <link rel="stylesheet" href="vendor/leaflet.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'">
 <style>
 /* ═══════════════════════════════════════════════════════════════
@@ -2596,6 +2597,7 @@ body.nav-open .nav-scrim {
       <a href="#/geolocation" data-view="geolocation"><span class="nv-idx">03</span><svg class="ic"><use href="#i-geo"/></svg>Геолокация<span class="nv-count" data-count="geo"></span></a>
       <a href="#/images" data-view="images"><span class="nv-idx">04</span><svg class="ic"><use href="#i-image"/></svg>Изображения<span class="nv-count" data-count="image"></span></a>
       <div class="nav-group">АНАЛИЗ</div>
+      <a href="#/megaprobe" data-view="megaprobe"><span class="nv-idx">MP</span><svg class="ic"><use href="#i-target"/></svg>MegaProbe<span class="nv-count">◉</span></a>
       <a href="#/sources" data-view="sources"><span class="nv-idx">05</span><svg class="ic"><use href="#i-source"/></svg>Источники<span class="nv-count" data-count="source"></span></a>
       <a href="#/connections" data-view="connections"><span class="nv-idx">06</span><svg class="ic"><use href="#i-graph"/></svg>Связи<span class="nv-count" data-count="links"></span></a>
       <a href="#/reports" data-view="reports"><span class="nv-idx">07</span><svg class="ic"><use href="#i-report"/></svg>Исследования<span class="nv-count" data-count="report"></span></a>
@@ -2895,6 +2897,72 @@ body.nav-open .nav-scrim {
               <span class="ph-right"><button class="btn btn-sm btn-primary" id="watch-check-all">Проверить все цели</button></span>
             </div>
             <div id="watch-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════ MEGAPROBE · PUBLIC-SOURCE OSINT ═════ -->
+      <section class="view" data-view="megaprobe" data-idx="MP" data-en="MEGAPROBE">
+        <div class="vh"><div>
+          <div class="vh-idx">§ MP · MULTI-SOURCE INTELLIGENCE</div>
+          <h2 class="vh-title">MEGAPROBE<small>Многоуровневый анализ открытых источников</small></h2>
+          <p class="vh-desc">Проверка доменов, компаний, организаций и публичных брендов. Источники, доказательства, граф и экспорт отчёта.</p>
+        </div></div>
+        <div class="mp-shell">
+          <div class="panel mp-hero">
+            <div class="mp-kicker">GOD EYE · INTELLIGENCE MODULE 01</div>
+            <div class="mp-title">MEGA PROBE</div>
+            <p class="mp-lead">Итеративный OSINT-процесс: собрать публичные свидетельства, проверить их независимыми источниками и показать, что подтверждено, а что остаётся гипотезой.</p>
+          </div>
+          <div class="mp-grid">
+            <div class="panel mp-panel">
+              <div class="panel-h">Цель исследования<small>организация · бренд · домен</small></div>
+              <label class="mp-field"><span>Тип объекта</span>
+                <select class="select" id="mp-kind">
+                  <option value="auto">Автоопределение</option>
+                  <option value="domain">Домен / цифровой актив</option>
+                  <option value="organization">Компания / организация</option>
+                  <option value="brand">Публичный бренд / аккаунт организации</option>
+                </select>
+              </label>
+              <label class="mp-field"><span>Название или домен</span>
+                <input class="input mono" id="mp-target" maxlength="180" autocomplete="off" placeholder="example.org · название компании · бренд">
+              </label>
+              <div class="mp-actions">
+                <button class="btn btn-primary" id="mp-run" type="button">Запустить MegaProbe</button>
+                <button class="btn" id="mp-copy-prompt" type="button">Копировать инструкцию</button>
+                <button class="btn" id="mp-export" type="button" disabled>Экспорт отчёта .md</button>
+                <button class="btn btn-ghost" id="mp-copy-report" type="button">Копировать отчёт</button>
+                <button class="btn btn-ghost" id="mp-clear" type="button">Очистить</button>
+              </div>
+              <div class="mp-status" id="mp-status" aria-live="polite">Ожидает цель. Сетевые запросы запускаются только после нажатия кнопки.</div>
+            </div>
+            <aside class="panel mp-panel">
+              <div class="panel-h">Контур исследования<small>scope & source policy</small></div>
+              <div class="mp-scope">
+                <div class="mp-scope-item"><i></i><span>Официальные реестры и корпоративные каталоги</span></div>
+                <div class="mp-scope-item"><i></i><span>RDAP, DNS и Certificate Transparency</span></div>
+                <div class="mp-scope-item"><i></i><span>Публичные новости и энциклопедические данные</span></div>
+                <div class="mp-scope-item"><i></i><span>Публичные страницы организаций и брендов</span></div>
+                <div class="mp-scope-item"><i></i><span>Сверка источников, даты получения и исходные ссылки</span></div>
+              </div>
+              <div class="mp-score-row"><span class="muted">Уверенность / покрытие источниками</span><b class="mp-score mono" id="mp-score">0%</b></div>
+              <p class="mp-disclaimer">Индекс покрытия — эвристика количества независимых источников, а не доказательство связи или совпадения личности. Запросы отправляются выбранным публичным сервисам.</p>
+            </aside>
+          </div>
+          <div class="panel mp-panel">
+            <div class="panel-h">Найденные публичные свидетельства<small>source evidence</small></div>
+            <div class="mp-results" id="mp-results"><p class="muted">Запусти проверку, чтобы получить результаты.</p></div>
+          </div>
+          <div class="mp-bottom">
+            <div class="panel mp-panel">
+              <div class="panel-h">Граф связей<small>цель → источник → свидетельство</small></div>
+              <div class="mp-graph" id="mp-graph"><div class="muted">Граф появится после проверки.</div></div>
+            </div>
+            <div class="panel mp-panel">
+              <div class="panel-h">Отчёт MegaProbe<small>структурированный результат</small></div>
+              <pre class="mp-report" id="mp-report">Отчёт будет сформирован после проверки.</pre>
+            </div>
           </div>
         </div>
       </section>
@@ -3353,7 +3421,7 @@ body.nav-open .nav-scrim {
 'use strict';
 
 const GE = window.GE = window.GE || {};
-GE.VERSION = '7.0.0';
+GE.VERSION = '7.1.0';
 
 /* ─────────── Утилиты ─────────── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -19851,5 +19919,6 @@ else wireProLab();
 <script src="case-studio.js?v=7.0.0"></script>
 <script src="ops-suite.js?v=7.0.0"></script>
 <script src="nexus-v7.js?v=7.0.0"></script>
+<script src="megaprobe.js?v=7.1.0"></script>
 </body>
 </html>
